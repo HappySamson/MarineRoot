@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% load static %}
+{% block body_class %}eco-bg{% endblock %}
+
+{% block title %}Eco Reports - Eco-Report{% endblock %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --module-primary: #06b6d4;
+        --sidebar-width: 260px;
+    }
+
+    .module-sidebar {
+        width: var(--sidebar-width);
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        background: #ffffff;
+        border-right: 1px solid #e2e8f0;
+        z-index: 1000;
+        padding: 2rem 1.5rem;
+    }
+
+    .nav-link-custom {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.85rem 1.25rem;
+        color: #64748b;
+        text-decoration: none;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        margin-bottom: 0.5rem;
+    }
+
+    .nav-link-custom:hover, .nav-link-custom.active {
+        background: rgba(6, 182, 212, 0.1);
+        color: var(--module-primary);
+    }
+
+    .module-main {
+        margin-left: var(--sidebar-width);
+        padding: 3rem;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.95) !important;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        border-radius: 24px;
+        padding: 2.5rem;
+    }
+
+    .report-table thead th {
+        background: rgba(6, 182, 212, 0.05);
+        color: #94a3b8;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding: 1.25rem;
+    }
+
+    .report-table tbody td {
+        padding: 1.5rem 1.25rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .metric-highlight {
+        font-weight: 700;
+        color: var(--module-primary);
+    }
+
+    .chart-container {
+        position: relative;
+        height: 350px;
+        width: 100%;
+        margin-bottom: 3rem;
+        background: rgba(255, 255, 255, 0.95) !important;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="module-sidebar">
+    <div class="module-logo" style="color: var(--module-primary); font-size: 1.5rem; font-weight: 900; margin-bottom: 3rem;">
+        <i class="fas fa-globe-americas me-2"></i>ECO-REPORT
+    </div>
+    <nav>
+        <a href="/eco_home/" class="nav-link-custom">
+            <i class="fas fa-home"></i> Overview
+        </a>
+        <a href="/bio_final_report/" class="nav-link-custom">
+            <i class="fas fa-microscope"></i> Bio Data
+        </a>
+        <a href="/eco_scan/" class="nav-link-custom">
+            <i class="fas fa-chart-pie"></i> Eco-Analyze
+        </a>
+        <a href="/eco_file/" class="nav-link-custom active">
+            <i class="fas fa-file-alt"></i> Final Report
+        </a>
+        <div style="margin-top: 5rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 2rem;">
+            <a href="/eco_logout/" class="nav-link-custom text-danger">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </nav>
+</div>
+
+<main class="module-main">
+    <header class="mb-5">
+        <h2 class="fw-bold">Environmental Impact Dossier</h2>
+        <p class="text-muted">Finalized CO₂ sequestration and biodiversity support metrics</p>
+    </header>
+
+    {% if data %}
+    <div class="chart-container animate__animated animate__fadeIn">
+        <canvas id="ecoChart"></canvas>
+    </div>
+    {% endif %}
+
+    <div class="glass-card animate__animated animate__fadeInUp">
+        <div class="table-responsive">
+            <table class="table report-table">
+                <thead>
+                    <tr>
+                        <th>Project ID</th>
+                        <th>CO₂ Absorption</th>
+                        <th>Biodiversity Index</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in data %}
+                        <tr>
+                            <td class="fw-bold text-white">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-leaf text-info me-3 opacity-50"></i>
+                                    {{ item.project_id }}
+                                </div>
+                            </td>
+                            <td><span class="metric-highlight">{{ item.co2_absorbed }}</span> <small class="text-muted">kg/year</small></td>
+                            <td><span class="metric-highlight">{{ item.protection_score }}</span> <small class="text-muted">Index</small></td>
+                            <td>
+                                <span class="badge bg-success bg-opacity-10 text-success p-2 px-3 rounded-pill">CERTIFIED</span>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-5 text-muted">
+                                <i class="fas fa-award fa-3x mb-3 opacity-25"></i>
+                                <p>No certified eco-reports available.</p>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const ctx = document.getElementById('ecoChart');
+        if (!ctx) return;
+
+        const labels = [];
+        const carbonData = [];
+        const biodiversityData = [];
+
+        {% for item in data %}
+            labels.push("{{ item.project_id }}");
+            carbonData.push({{ item.co2_absorbed }});
+            biodiversityData.push({{ item.protection_score }});
+        {% endfor %}
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'CO₂ Absorption (kg/year)',
+                        data: carbonData,
+                        backgroundColor: 'rgba(6, 182, 212, 0.6)',
+                        borderColor: 'rgba(6, 182, 212, 1)',
+                        borderWidth: 1,
+                        borderRadius: 6,
+                        yAxisID: 'y'
+                    },
+                    {
+                        label: 'Biodiversity Index',
+                        data: biodiversityData,
+                        type: 'line',
+                        backgroundColor: 'rgba(16, 185, 129, 1)',
+                        borderColor: 'rgba(16, 185, 129, 1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: 'rgba(16, 185, 129, 1)',
+                        pointRadius: 5,
+                        tension: 0.3,
+                        yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: { color: '#000000', font: { weight: 'bold', size: 12 } }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#000000', font: { weight: 'bold' } },
+                        grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                    },
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        ticks: { color: '#000000', font: { weight: 'bold' } },
+                        grid: { color: 'rgba(0, 0, 0, 0.05)' },
+                        title: { display: true, text: 'CO₂ (kg/year)', color: '#000000', font: { weight: 'bold', size: 12 } }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        ticks: { color: '#000000', font: { weight: 'bold' } },
+                        grid: { drawOnChartArea: false },
+                        title: { display: true, text: 'Index', color: '#000000', font: { weight: 'bold', size: 12 } }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

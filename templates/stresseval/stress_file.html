@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+{% load static %}
+{% block body_class %}stress-bg{% endblock %}
+
+{% block title %}Stress Reports - StressEval{% endblock %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --module-primary: #f43f5e;
+        --sidebar-width: 260px;
+    }
+
+    body {
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        min-height: 100vh;
+    }
+
+    .module-sidebar {
+        width: var(--sidebar-width);
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        background: #ffffff;
+        border-right: 1px solid #e2e8f0;
+        z-index: 1000;
+        padding: 2rem 1.5rem;
+    }
+
+    .nav-link-custom {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.85rem 1.25rem;
+        color: #64748b;
+        text-decoration: none;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        margin-bottom: 0.5rem;
+    }
+
+    .nav-link-custom:hover, .nav-link-custom.active {
+        background: rgba(244, 63, 94, 0.1);
+        color: var(--module-primary);
+    }
+
+    .module-main {
+        margin-left: var(--sidebar-width);
+        padding: 3rem;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.95) !important;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        border-radius: 24px;
+        padding: 2.5rem;
+    }
+
+    .report-table thead th {
+        background: rgba(244, 63, 94, 0.05);
+        color: #94a3b8;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding: 1.25rem;
+    }
+
+    .report-table tbody td {
+        padding: 1.5rem 1.25rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .metric-highlight {
+        font-weight: 700;
+        color: var(--module-primary);
+    }
+
+    .pass-indicator {
+        color: #10b981;
+        font-weight: bold;
+    }
+
+    .fail-indicator {
+        color: #ef4444;
+        font-weight: bold;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 350px;
+        width: 100%;
+        margin-bottom: 3rem;
+        background: rgba(255, 255, 255, 0.95) !important;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="module-sidebar">
+    <div class="module-logo" style="color: var(--module-primary); font-size: 1.5rem; font-weight: 900; margin-bottom: 3rem;">
+        <i class="fas fa-heartbeat me-2"></i>STRESSEVAL
+    </div>
+    <nav>
+        <a href="/stress_home/" class="nav-link-custom">
+            <i class="fas fa-home"></i> Overview
+        </a>
+        <a href="/aqua_final_report/" class="nav-link-custom">
+            <i class="fas fa-clipboard-list"></i> Aqua Data
+        </a>
+        <a href="/stress_scan/" class="nav-link-custom">
+            <i class="fas fa-tachometer-alt"></i> Stress Test
+        </a>
+        <a href="/stress_file/" class="nav-link-custom active">
+            <i class="fas fa-chart-line"></i> Evaluation
+        </a>
+        <div style="margin-top: 5rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 2rem;">
+            <a href="/stress_logout/" class="nav-link-custom text-danger">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </nav>
+</div>
+
+<main class="module-main">
+    <header class="mb-5">
+        <h2 class="fw-bold">Stress Evaluation Dossier</h2>
+        <p class="text-muted">Structural resilience and pressure validation reports</p>
+    </header>
+
+    {% if data %}
+    <div class="chart-container animate__animated animate__fadeIn">
+        <canvas id="stressChart"></canvas>
+    </div>
+    {% endif %}
+
+    <div class="glass-card animate__animated animate__fadeInUp">
+        <div class="table-responsive">
+            <table class="table report-table">
+                <thead>
+                    <tr>
+                        <th>Project ID</th>
+                        <th>Pressure (Bar)</th>
+                        <th>Pressure Pass</th>
+                        <th>Leakage Pass</th>
+                        <th>Leakage Detect</th>
+                        <th>Durability Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in data %}
+                        <tr>
+                            <td class="fw-bold text-white">{{ item.project_id }}</td>
+                            <td><span class="metric-highlight">{{ item.pressure_bar }}</span> bar</td>
+                            <td>
+                                {% if item.pressure_pass %}
+                                    <span class="pass-indicator"><i class="fas fa-check-circle me-1"></i> PASS</span>
+                                {% else %}
+                                    <span class="fail-indicator"><i class="fas fa-times-circle me-1"></i> FAIL</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.leakage_pass %}
+                                    <span class="pass-indicator"><i class="fas fa-shield-virus me-1"></i> SECURE</span>
+                                {% else %}
+                                    <span class="fail-indicator"><i class="fas fa-exclamation-triangle me-1"></i> LEAK</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.leakage_detected %}
+                                    <span class="fail-indicator">YES</span>
+                                {% else %}
+                                    <span class="pass-indicator">NO</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="progress flex-grow-1 me-2" style="height: 6px; background: rgba(255,255,255,0.05);">
+                                        <div class="progress-bar bg-danger" style="width: {{ item.durability_score }}%"></div>
+                                    </div>
+                                    <span class="small fw-bold">{{ item.durability_score }}%</span>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="fas fa-file-contract fa-3x mb-3 opacity-25"></i>
+                                <p>No completed stress evaluations available.</p>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const ctx = document.getElementById('stressChart');
+        if (!ctx) return;
+
+        const labels = [];
+        const pressureData = [];
+        const durabilityData = [];
+
+        {% for item in data %}
+            labels.push("{{ item.project_id }}");
+            pressureData.push({{ item.pressure_bar }});
+            durabilityData.push({{ item.durability_score }});
+        {% endfor %}
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Durability Score (%)',
+                        data: durabilityData,
+                        backgroundColor: 'rgba(244, 63, 94, 0.6)',
+                        borderColor: 'rgba(244, 63, 94, 1)',
+                        borderWidth: 1,
+                        borderRadius: 6,
+                        yAxisID: 'y'
+                    },
+                    {
+                        label: 'Pressure (Bar)',
+                        data: pressureData,
+                        type: 'line',
+                        backgroundColor: 'rgba(14, 165, 233, 1)',
+                        borderColor: 'rgba(14, 165, 233, 1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: 'rgba(14, 165, 233, 1)',
+                        pointRadius: 5,
+                        tension: 0.3,
+                        yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: { color: '#000000', font: { weight: 'bold', size: 12 } }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#000000', font: { weight: 'bold' } },
+                        grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                    },
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        ticks: { color: '#000000', font: { weight: 'bold' } },
+                        grid: { color: 'rgba(0, 0, 0, 0.05)' },
+                        title: { display: true, text: 'Durability (%)', color: '#000000', font: { weight: 'bold', size: 12 } }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        ticks: { color: '#000000', font: { weight: 'bold' } },
+                        grid: { drawOnChartArea: false },
+                        title: { display: true, text: 'Pressure (Bar)', color: '#000000', font: { weight: 'bold', size: 12 } }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

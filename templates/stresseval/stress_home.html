@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% load static %}
+{% block body_class %}stress-bg{% endblock %}
+
+{% block title %}StressEval Module - Stress Analysis{% endblock %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --module-primary: #f43f5e;
+        --module-secondary: #881337;
+        --sidebar-width: 260px;
+    }
+
+    body {
+        background-color: var(--bg-primary);
+        color: #1e293b;
+        min-height: 100vh;
+    }
+
+    .module-sidebar {
+        width: var(--sidebar-width);
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        background: #ffffff;
+        border-right: 1px solid #e2e8f0;
+        z-index: 1000;
+        padding: 2rem 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .module-logo {
+        font-size: 1.5rem;
+        font-weight: 900;
+        color: var(--module-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 3rem;
+    }
+
+    .nav-link-custom {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.85rem 1.25rem;
+        color: #64748b;
+        text-decoration: none;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        margin-bottom: 0.5rem;
+    }
+
+    .nav-link-custom:hover, .nav-link-custom.active {
+        background: rgba(244, 63, 94, 0.1);
+        color: var(--module-primary);
+    }
+
+    .module-main {
+        margin-left: var(--sidebar-width);
+        padding: 3rem;
+    }
+
+    .hero-glass {
+        background: rgba(255, 255, 255, 0.45) !important;
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
+        border: 1px solid rgba(255, 255, 255, 0.5) !important;
+        border-radius: 30px;
+        padding: 4rem;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 3rem;
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.08) !important;
+    }
+
+    .display-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        color: #881337;
+        margin-bottom: 1.5rem;
+    }
+
+    .feature-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 24px;
+        padding: 2rem;
+        height: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+        border-color: var(--module-primary);
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(244, 63, 94, 0.1);
+    }
+
+    .feature-card h5 {
+        color: #1e293b;
+    }
+
+    .icon-box {
+        width: 60px;
+        height: 60px;
+        background: rgba(244, 63, 94, 0.1);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--module-primary);
+        font-size: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Hide dark mode toggle on module pages */
+    .theme-toggle {
+        display: none !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="module-sidebar">
+    <div class="module-logo">
+        <i class="fas fa-heartbeat"></i>
+        <span>STRESSEVAL</span>
+    </div>
+    
+    <nav>
+        <a href="/stress_home/" class="nav-link-custom active">
+            <i class="fas fa-home"></i> Overview
+        </a>
+        <a href="/aqua_final_report/" class="nav-link-custom">
+            <i class="fas fa-clipboard-list"></i> Aqua Data
+        </a>
+        <a href="/stress_scan/" class="nav-link-custom">
+            <i class="fas fa-tachometer-alt"></i> Stress Test
+        </a>
+        <a href="/stress_file/" class="nav-link-custom">
+            <i class="fas fa-chart-line"></i> Evaluation
+        </a>
+        <div style="margin-top: 5rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 2rem;">
+            <a href="/stress_logout/" class="nav-link-custom text-danger">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </nav>
+</div>
+
+<main class="module-main">
+    <div class="hero-glass animate__animated animate__fadeIn">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 mb-3">Module 02: Stress Testing</span>
+                <h1 class="display-title">Integrity & Resilience</h1>
+                <p class="lead text-muted mb-4">Validate manufacturing metrics against extreme environmental pressures and simulate underwater stress scenarios.</p>
+                <div class="d-flex gap-3">
+                    <a href="/stress_scan/" class="btn btn-danger btn-lg px-4 rounded-pill">
+                        Begin Evaluation <i class="fas fa-bolt ms-2"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4 d-none d-lg-block text-center">
+                <div class="icon-box shadow-lg" style="width: 120px; height: 120px; font-size: 3rem; margin: 0 auto;">
+                    <i class="fas fa-radiation animate__animated animate__pulse animate__infinite"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="feature-card">
+                <div class="icon-box">
+                    <i class="fas fa-compress-arrows-alt"></i>
+                </div>
+                <h5>Pressure Dynamics</h5>
+                <p class="text-muted small">Testing structural integrity under high-pressure deep-sea conditions.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-card">
+                <div class="icon-box">
+                    <i class="fas fa-tint-slash"></i>
+                </div>
+                <h5>Leakage Detection</h5>
+                <p class="text-muted small">Automated sensory scanning to detect microscopic housing failures.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-card">
+                <div class="icon-box">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h5>Durability Scoring</h5>
+                <p class="text-muted small">Composite resilience metrics based on material fatigue and pressure tests.</p>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}

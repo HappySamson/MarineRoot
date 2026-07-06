@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% load static %}
+{% block body_class %}eco-bg{% endblock %}
+
+{% block title %}Eco-Report Module - Sustainability Analysis{% endblock %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --module-primary: #06b6d4;
+        --module-secondary: #164e63;
+        --sidebar-width: 260px;
+    }
+
+    .module-sidebar {
+        width: var(--sidebar-width);
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        background: #ffffff;
+        border-right: 1px solid #e2e8f0;
+        z-index: 1000;
+        padding: 2rem 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .module-logo {
+        font-size: 1.5rem;
+        font-weight: 900;
+        color: var(--module-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 3rem;
+    }
+
+    .nav-link-custom {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.85rem 1.25rem;
+        color: #64748b;
+        text-decoration: none;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        margin-bottom: 0.5rem;
+    }
+
+    .nav-link-custom:hover, .nav-link-custom.active {
+        background: rgba(6, 182, 212, 0.1);
+        color: var(--module-primary);
+    }
+
+    .module-main {
+        margin-left: var(--sidebar-width);
+        padding: 3rem;
+    }
+
+    .hero-glass {
+        background: rgba(255, 255, 255, 0.45) !important;
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
+        border: 1px solid rgba(255, 255, 255, 0.5) !important;
+        border-radius: 30px;
+        padding: 4rem;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 3rem;
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.08) !important;
+    }
+
+    .display-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        color: #164e63;
+        margin-bottom: 1.5rem;
+    }
+
+    .feature-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 24px;
+        padding: 2rem;
+        height: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+        border-color: var(--module-primary);
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(6, 182, 212, 0.1);
+    }
+
+    .feature-card h5 {
+        color: #1e293b;
+    }
+
+    .icon-box {
+        width: 60px;
+        height: 60px;
+        background: rgba(6, 182, 212, 0.1);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--module-primary);
+        font-size: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Hide dark mode toggle on module pages */
+    .theme-toggle {
+        display: none !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="module-sidebar">
+    <div class="module-logo">
+        <i class="fas fa-globe-americas"></i>
+        <span>ECO-REPORT</span>
+    </div>
+    
+    <nav>
+        <a href="/eco_home/" class="nav-link-custom active">
+            <i class="fas fa-home"></i> Overview
+        </a>
+        <a href="/bio_final_report/" class="nav-link-custom">
+            <i class="fas fa-microscope"></i> Bio Data
+        </a>
+        <a href="/eco_scan/" class="nav-link-custom">
+            <i class="fas fa-chart-pie"></i> Eco-Analyze
+        </a>
+        <a href="/eco_file/" class="nav-link-custom">
+            <i class="fas fa-file-alt"></i> Final Report
+        </a>
+        <div style="margin-top: 5rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 2rem;">
+            <a href="/eco_logout/" class="nav-link-custom text-danger">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </nav>
+</div>
+
+<main class="module-main">
+    <div class="hero-glass animate__animated animate__fadeIn">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <span class="badge bg-info bg-opacity-10 text-info px-3 py-2 mb-3">Module 04: Environmental Impact</span>
+                <h1 class="display-title">Sustainability Analytics</h1>
+                <p class="lead text-muted mb-4">Finalizing environmental impact reports, CO₂ absorption metrics, and biodiversity support indices for maritime restoration.</p>
+                <div class="d-flex gap-3">
+                    <a href="/eco_scan/" class="btn btn-info text-white btn-lg px-4 rounded-pill">
+                        Generate Report <i class="fas fa-file-signature ms-2"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4 d-none d-lg-block text-center">
+                <div class="icon-box shadow-lg" style="width: 120px; height: 120px; font-size: 3rem; margin: 0 auto;">
+                    <i class="fas fa-leaf animate__animated animate__pulse animate__infinite"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="feature-card">
+                <div class="icon-box">
+                    <i class="fas fa-cloud-download-alt"></i>
+                </div>
+                <h5>Carbon Footprint</h5>
+                <p class="text-muted small">Measuring CO₂ sequestration potential of seagrass restoration projects.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-card">
+                <div class="icon-box">
+                    <i class="fas fa-fish"></i>
+                </div>
+                <h5>Biodiversity Support</h5>
+                <p class="text-muted small">Indexing marine animal support capacity across deployment areas.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-card">
+                <div class="icon-box">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h5>Coastal Protection</h5>
+                <p class="text-muted small">Evaluating wave attenuation and erosion control benefits of the system.</p>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}

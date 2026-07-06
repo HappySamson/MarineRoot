@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bio-Monitor - Authentication</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #10b981;
+            --secondary: #064e3b;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: url('/static/images/marine_seagrass_bg.png') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Inter', sans-serif;
+            color: #000000;
+            overflow-x: hidden;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 1000px;
+            padding: 2rem;
+            display: flex;
+            gap: 4rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .brand-section {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .brand-logo {
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .brand-section p {
+            font-size: 1.1rem;
+            color: #000000 !important;
+            font-weight: 800 !important;
+            line-height: 1.6;
+        }
+
+        .brand-section h1, .brand-section h1 span, .brand-section h3, .brand-section small {
+            color: #000000 !important;
+            font-weight: 800 !important;
+        }
+
+        .form-card {
+            flex: 1;
+            min-width: 350px;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 30px;
+            padding: 3rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-pills {
+            background: rgba(0, 0, 0, 0.08);
+            padding: 0.5rem;
+            border-radius: 15px;
+            margin-bottom: 2.5rem;
+        }
+
+        .nav-pills .nav-link {
+            color: #000000 !important;
+            font-weight: 800 !important;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-pills .nav-link.active {
+            background: var(--primary);
+            color: white !important;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .form-label {
+            color: #000000 !important;
+            font-weight: 800 !important;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #000000;
+            border-radius: 12px;
+            color: #000000 !important;
+            font-weight: 800 !important;
+            padding: 0.8rem 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            background: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+            color: #000000 !important;
+        }
+
+        .btn-auth {
+            background: var(--primary);
+            border: none;
+            border-radius: 12px;
+            padding: 1rem;
+            font-weight: 800;
+            color: white;
+            width: 100%;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-auth:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+            background: #059669;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #000000 !important;
+            font-weight: 800 !important;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--primary) !important;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        {% for msg in messages %}
+            alert('{{ msg }}')
+        {% endfor %}
+    </script>
+
+    <div class="auth-container">
+        <div class="brand-section animate__animated animate__fadeInLeft">
+            <div class="brand-logo">
+                <i class="fas fa-microscope"></i>
+                <span>BIO-MONITOR</span>
+            </div>
+            <h1 class="fw-bold mb-4">Biological <br><span class="text-white-50">Ecosystem Surveillance</span></h1>
+            <p>Enter the specialized module for seedling space analysis, growth duration prediction, and photosynthetic vitality monitoring.</p>
+            <div class="mt-5 d-flex gap-4">
+                <div class="text-center">
+                    <h3 class="fw-bold mb-0">5k+</h3>
+                    <small class="text-muted">Bio-Samples</small>
+                </div>
+                <div class="text-center">
+                    <h3 class="fw-bold mb-0">Active</h3>
+                    <small class="text-muted">Surveillance</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-card animate__animated animate__fadeInRight">
+            <ul class="nav nav-pills nav-fill mb-4" id="authTab" role="tablist">
+                <li class="nav-item">
+                    <button class="nav-link active" id="login-tab" data-bs-toggle="pill" data-bs-target="#login" type="button">Login</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" id="register-tab" data-bs-toggle="pill" data-bs-target="#register" type="button">Sign Up</button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="authTabContent">
+                <!-- Login -->
+                <div class="tab-pane fade show active" id="login">
+                    <form action="/bio_login/" method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Specialist ID (Email)</label>
+                            <input type="email" name="email" class="form-control" placeholder="biologist@marineroot.org" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Bio-Auth Key</label>
+                            <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                        </div>
+                        <button type="submit" class="btn-auth">Enter Bio-Module</button>
+                    </form>
+                </div>
+
+                <!-- Register -->
+                <div class="tab-pane fade" id="register">
+                    <form action="/bio_register/" method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Specialist Name</label>
+                            <input type="text" name="username" class="form-control" placeholder="Dr. Alice Smith" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Official Email</label>
+                            <input type="email" name="email" class="form-control" placeholder="alice@marineroot.org" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Comm Link (Phone)</label>
+                            <input type="tel" name="phone" class="form-control" placeholder="9876543210" required pattern="[6-9][0-9]{9}">
+                        </div>
+                        <input type="hidden" name="department" value="BIO-MONITOR">
+                        <button type="submit" class="btn-auth">Register Bio-Specialist</button>
+                    </form>
+                </div>
+            </div>
+
+            <a href="/" class="back-link">
+                <i class="fas fa-arrow-left me-2"></i> Return to Terminal
+            </a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

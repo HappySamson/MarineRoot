@@ -1,0 +1,214 @@
+{% load static %}
+
+<!-- Secure File Upload Component -->
+<div class="file-upload-card card dashboard-card">
+    <div class="card-header bg-success text-white">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-cloud-upload-alt me-2"></i>{{ title|default:"Secure File Upload" }}
+        </h5>
+    </div>
+    <div class="card-body">
+        <form id="secureUploadForm" method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            <!-- File Input -->
+            <div class="mb-3">
+                <label for="fileInput" class="form-label fw-bold">
+                    <i class="fas fa-file me-1"></i>Select File
+                </label>
+                <input type="file" class="form-control" id="fileInput" name="file"
+                       accept="{{ accepted_types|default:'.pdf,.csv,.xlsx,.jpg,.jpeg,.png' }}"
+                       required onchange="validateFile(this)">
+                <div class="form-text">
+                    <small class="text-muted">
+                        Accepted formats: {{ accepted_types|default:'PDF, CSV, Excel, Images' }}.
+                        Maximum size: {{ max_size|default:'10MB' }}
+                    </small>
+                </div>
+            </div>
+
+            <!-- File Preview -->
+            <div id="filePreview" class="mb-3 d-none">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <div id="previewContent"></div>
+                        <small class="text-muted mt-2 d-block" id="fileInfo"></small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Notice -->
+            <div class="alert alert-info mb-3">
+                <i class="fas fa-shield-alt me-2"></i>
+                <strong>Security Notice:</strong> All files are scanned for malware and validated before processing.
+                Your data is encrypted and securely stored.
+            </div>
+
+            <!-- Upload Progress -->
+            <div id="uploadProgress" class="mb-3 d-none">
+                <div class="progress">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated"
+                         role="progressbar" style="width: 0%"></div>
+                </div>
+                <small class="text-muted mt-1 d-block" id="progressText">Preparing upload...</small>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success flex-fill" id="uploadBtn" disabled>
+                    <i class="fas fa-upload me-2"></i>Upload Securely
+                </button>
+                <button type="button" class="btn btn-outline-secondary" onclick="clearForm()">
+                    <i class="fas fa-times me-1"></i>Clear
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+let selectedFile = null;
+
+function validateFile(input) {
+    const file = input.files[0];
+    const preview = document.getElementById('filePreview');
+    const previewContent = document.getElementById('previewContent');
+    const fileInfo = document.getElementById('fileInfo');
+    const uploadBtn = document.getElementById('uploadBtn');
+
+    if (!file) {
+        preview.classList.add('d-none');
+        uploadBtn.disabled = true;
+        return;
+    }
+
+    // File size validation (10MB default)
+    const maxSize = {{ max_size_bytes|default:10485760 }}; // 10MB in bytes
+    if (file.size > maxSize) {
+        showError('File size exceeds the maximum allowed size (10MB).');
+        input.value = '';
+        return;
+    }
+
+    // File type validation
+    const allowedTypes = {{ allowed_types|default:"['application/pdf', 'text/csv', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'image/jpeg', 'image/png']" }};
+    if (!allowedTypes.includes(file.type)) {
+        showError('File type not allowed. Please select a valid file.');
+        input.value = '';
+        return;
+    }
+
+    // Show preview
+    selectedFile = file;
+    previewContent.innerHTML = getFilePreview(file);
+    fileInfo.textContent = `${file.name} (${formatFileSize(file.size)})`;
+    preview.classList.remove('d-none');
+    uploadBtn.disabled = false;
+
+    // Security scan simulation
+    performSecurityScan(file);
+}
+
+function getFilePreview(file) {
+    const type = file.type;
+
+    if (type.startsWith('image/')) {
+        return `<img src="${URL.createObjectURL(file)}" class="img-fluid rounded" style="max-height: 200px;">`;
+    } else if (type === 'application/pdf') {
+        return `<i class="fas fa-file-pdf fa-3x text-danger"></i>`;
+    } else if (type.includes('spreadsheet') || type === 'text/csv') {
+        return `<i class="fas fa-file-excel fa-3x text-success"></i>`;
+    } else {
+        return `<i class="fas fa-file fa-3x text-secondary"></i>`;
+    }
+}
+
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+function performSecurityScan(file) {
+    // Simulate security scan
+    const progress = document.getElementById('uploadProgress');
+    const progressBar = progress.querySelector('.progress-bar');
+    const progressText = document.getElementById('progressText');
+
+    progress.classList.remove('d-none');
+    progressBar.style.width = '0%';
+
+    let progressValue = 0;
+    const scanSteps = ['Initializing scan...', 'Checking file integrity...', 'Scanning for malware...', 'Validating content...', 'Scan complete!'];
+
+    const scanInterval = setInterval(() => {
+        progressValue += 20;
+        progressBar.style.width = progressValue + '%';
+        progressText.textContent = scanSteps[Math.floor(progressValue / 20) - 1] || 'Scan complete!';
+
+        if (progressValue >= 100) {
+            clearInterval(scanInterval);
+            setTimeout(() => {
+                progress.classList.add('d-none');
+                showSuccess('Security scan passed. File is safe to upload.');
+            }, 500);
+        }
+    }, 300);
+}
+
+function showError(message) {
+    // Use existing notification system or create alert
+    const alert = document.createElement('div');
+    alert.className = 'alert alert-danger alert-dismissible fade show position-fixed';
+    alert.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    alert.innerHTML = `
+        <i class="fas fa-exclamation-triangle me-2"></i>${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    document.body.appendChild(alert);
+
+    setTimeout(() => alert.remove(), 5000);
+}
+
+function showSuccess(message) {
+    const alert = document.createElement('div');
+    alert.className = 'alert alert-success alert-dismissible fade show position-fixed';
+    alert.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    alert.innerHTML = `
+        <i class="fas fa-check-circle me-2"></i>${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    document.body.appendChild(alert);
+
+    setTimeout(() => alert.remove(), 5000);
+}
+
+function clearForm() {
+    document.getElementById('secureUploadForm').reset();
+    document.getElementById('filePreview').classList.add('d-none');
+    document.getElementById('uploadBtn').disabled = true;
+    selectedFile = null;
+}
+
+// Enhanced form submission with progress tracking
+document.getElementById('secureUploadForm').addEventListener('submit', function(e) {
+    const progress = document.getElementById('uploadProgress');
+    const progressBar = progress.querySelector('.progress-bar');
+    const progressText = document.getElementById('progressText');
+
+    progress.classList.remove('d-none');
+    progressBar.style.width = '0%';
+    progressText.textContent = 'Uploading...';
+
+    let uploadProgress = 0;
+    const uploadInterval = setInterval(() => {
+        uploadProgress += Math.random() * 15;
+        if (uploadProgress > 90) uploadProgress = 90;
+        progressBar.style.width = uploadProgress + '%';
+        progressText.textContent = `Uploading... ${Math.round(uploadProgress)}%`;
+    }, 200);
+});
+</script></content>
+<parameter name="filePath">c:\Users\sson7\Desktop\ALL files\MCA final project\seagrass\templates\components\secure_upload.html

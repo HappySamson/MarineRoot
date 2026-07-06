@@ -1,0 +1,169 @@
+{% load static %}
+
+<!-- Data Visualization Component -->
+<div class="data-visualization-card card dashboard-card mb-4">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-chart-bar me-2"></i>{{ title|default:"Data Analysis" }}
+        </h5>
+        <div class="btn-group" role="group">
+            <button type="button" class="btn btn-sm btn-outline-light active" onclick="switchChart('bar')">
+                <i class="fas fa-chart-bar"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-light" onclick="switchChart('line')">
+                <i class="fas fa-chart-line"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-light" onclick="switchChart('pie')">
+                <i class="fas fa-chart-pie"></i>
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="chart-container">
+                    <canvas id="{{ chart_id|default:'dataChart' }}"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="metrics-panel">
+                    <h6 class="text-muted mb-3">Key Metrics</h6>
+                    <div class="metric-item d-flex justify-content-between align-items-center mb-2">
+                        <span class="metric-label">Average:</span>
+                        <span class="metric-value fw-bold text-primary" id="avg-value">--</span>
+                    </div>
+                    <div class="metric-item d-flex justify-content-between align-items-center mb-2">
+                        <span class="metric-label">Maximum:</span>
+                        <span class="metric-value fw-bold text-success" id="max-value">--</span>
+                    </div>
+                    <div class="metric-item d-flex justify-content-between align-items-center mb-2">
+                        <span class="metric-label">Minimum:</span>
+                        <span class="metric-value fw-bold text-warning" id="min-value">--</span>
+                    </div>
+                    <div class="metric-item d-flex justify-content-between align-items-center mb-3">
+                        <span class="metric-label">Total:</span>
+                        <span class="metric-value fw-bold text-info" id="total-value">--</span>
+                    </div>
+                    <hr>
+                    <div class="export-buttons">
+                        <button class="btn btn-outline-primary btn-sm w-100 mb-2" onclick="exportChart('png')">
+                            <i class="fas fa-download me-1"></i>Export PNG
+                        </button>
+                        <button class="btn btn-outline-success btn-sm w-100" onclick="exportChart('csv')">
+                            <i class="fas fa-file-csv me-1"></i>Export CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentChart = null;
+let currentChartType = 'bar';
+let chartData = {{ data|default('{}')|safe }};
+
+function initializeChart() {
+    const ctx = document.getElementById('{{ chart_id|default:"dataChart" }}');
+    if (!ctx) return;
+
+    // Destroy existing chart
+    if (currentChart) {
+        currentChart.destroy();
+    }
+
+    const config = {
+        type: currentChartType,
+        data: chartData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false,
+                }
+            },
+            scales: currentChartType !== 'pie' && currentChartType !== 'doughnut' ? {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.1)'
+                    }
+                },
+                x: {
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.1)'
+                    }
+                }
+            } : {}
+        }
+    };
+
+    currentChart = new Chart(ctx, config);
+    updateMetrics();
+}
+
+function switchChart(type) {
+    currentChartType = type;
+
+    // Update button states
+    document.querySelectorAll('.btn-group .btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+
+    initializeChart();
+}
+
+function updateMetrics() {
+    if (!chartData.datasets || !chartData.datasets[0]) return;
+
+    const data = chartData.datasets[0].data;
+    if (!data || data.length === 0) return;
+
+    const avg = (data.reduce((a, b) => a + b, 0) / data.length).toFixed(2);
+    const max = Math.max(...data);
+    const min = Math.min(...data);
+    const total = data.reduce((a, b) => a + b, 0);
+
+    document.getElementById('avg-value').textContent = avg;
+    document.getElementById('max-value').textContent = max;
+    document.getElementById('min-value').textContent = min;
+    document.getElementById('total-value').textContent = total;
+}
+
+function exportChart(format) {
+    if (format === 'png' && currentChart) {
+        const link = document.createElement('a');
+        link.download = '{{ title|default:"chart" }}.png';
+        link.href = currentChart.toBase64Image();
+        link.click();
+    } else if (format === 'csv') {
+        let csv = 'Label,Value\n';
+        if (chartData.labels && chartData.datasets[0].data) {
+            chartData.labels.forEach((label, index) => {
+                csv += `${label},${chartData.datasets[0].data[index]}\n`;
+            });
+        }
+
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const link = document.createElement('a');
+        link.download = '{{ title|default:"data" }}.csv';
+        link.href = URL.createObjectURL(blob);
+        link.click();
+    }
+}
+
+// Initialize chart when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    if (Object.keys(chartData).length > 0) {
+        initializeChart();
+    }
+});
+</script></content>
+<parameter name="filePath">c:\Users\sson7\Desktop\ALL files\MCA final project\seagrass\templates\components\data_visualization.html

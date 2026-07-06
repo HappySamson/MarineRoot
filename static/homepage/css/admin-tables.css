@@ -1,0 +1,442 @@
+/* Enhanced Admin Dashboard & Tables Styling */
+/* This CSS improves visibility of tables, charts, and data across all modules */
+
+:root {
+    --table-header-bg: linear-gradient(135deg, #005c6e 0%, #00b4d8 100%);
+    --table-header-text: #ffffff;
+    --table-border: #b3d1d8;
+    --table-row-light: #f4f9fa;
+    --table-row-hover: #e6f3f5;
+}
+
+/* Enhanced Table Styling */
+.table {
+    background: #ffffff;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+}
+
+.table thead {
+    background: var(--table-header-bg);
+    color: var(--table-header-text);
+}
+
+.table thead th {
+    border-color: #005c6e;
+    border-bottom: 2px solid #005c6e;
+    color: #ffffff;
+    font-weight: 700;
+    padding: 1rem 0.75rem;
+    background: linear-gradient(135deg, #005c6e 0%, #00b4d8 100%);
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+}
+
+.table tbody td {
+    border-color: #b3d1d8;
+    padding: 0.75rem;
+    color: #1e293b;
+    vertical-align: middle;
+}
+
+.table tbody tr {
+    transition: all 0.3s ease;
+    background: #ffffff;
+}
+
+.table tbody tr:nth-child(odd) {
+    background-color: #f4f9fa;
+}
+
+.table tbody tr:hover {
+    background-color: #e6f3f5;
+    box-shadow: inset 0 0 8px rgba(0, 180, 216, 0.15);
+}
+
+.table-hover tbody tr:hover {
+    background-color: #e6f3f5 !important;
+}
+
+.table.align-middle tbody tr {
+    height: auto;
+}
+
+/* Data badges and indicators */
+.table td .badge {
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+.badge-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    color: #ffffff !important;
+}
+
+.badge-danger {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+    color: #ffffff !important;
+}
+
+.badge-warning {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+    color: #ffffff !important;
+}
+
+.badge-info {
+    background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%) !important;
+    color: #ffffff !important;
+}
+
+/* Checkmarks and X marks visibility */
+.table td .fa-check,
+.table td .fa-check-circle {
+    color: #10b981;
+    font-weight: 700;
+    font-size: 1.1em;
+}
+
+.table td .fa-times,
+.table td .fa-times-circle,
+.table td .fa-x {
+    color: #ef4444;
+    font-weight: 700;
+    font-size: 1.1em;
+}
+
+/* Enhanced checkmark for visibility */
+.check-mark::before {
+    content: '✔';
+    color: #10b981;
+    font-weight: 700;
+    font-size: 1.2em;
+}
+
+.x-mark::before {
+    content: '✘';
+    color: #ef4444;
+    font-weight: 700;
+    font-size: 1.2em;
+}
+
+/* Table responsive improvements */
+.table-responsive {
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.table-responsive > .table {
+    margin-bottom: 0;
+}
+
+/* Action buttons styling */
+.table .btn-sm {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.8rem;
+    border-radius: 4px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.table .btn-primary {
+    background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+    border: none;
+    color: #ffffff;
+}
+
+.table .btn-primary:hover {
+    background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(37, 99, 235, 0.3);
+}
+
+.table .btn-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border: none;
+    color: #ffffff;
+}
+
+.table .btn-success:hover {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(16, 185, 129, 0.3);
+}
+
+.table .btn-danger {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    border: none;
+    color: #ffffff;
+}
+
+.table .btn-danger:hover {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(239, 68, 68, 0.3);
+}
+
+/* Chart container improvements */
+.chart-container {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e2e8f0;
+    margin: 1.5rem 0;
+}
+
+.chart-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #005c6e;
+    margin-bottom: 1rem;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    background: #ffffff;
+    border-radius: 8px;
+}
+
+/* Chart.js specific improvements */
+.chartjs-render-monitor {
+    max-width: 100%;
+}
+
+/* Performance metrics display */
+.metric-card {
+    background: #ffffff;
+    border-left: 4px solid #06b6d4;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1rem 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+}
+
+.metric-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+}
+
+.metric-label {
+    font-size: 0.9rem;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.metric-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #005c6e;
+}
+
+.metric-unit {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    margin-left: 0.5rem;
+}
+
+/* Data display improvements */
+.data-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin: 1.5rem 0;
+}
+
+/* Status indicators */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.status-active {
+    background: rgba(16, 185, 129, 0.1);
+    color: #059669;
+    border: 1px solid #10b981;
+}
+
+.status-inactive {
+    background: rgba(100, 116, 139, 0.1);
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
+
+.status-pending {
+    background: rgba(245, 158, 11, 0.1);
+    color: #b45309;
+    border: 1px solid #f59e0b;
+}
+
+.status-error {
+    background: rgba(239, 68, 68, 0.1);
+    color: #991b1b;
+    border: 1px solid #ef4444;
+}
+
+/* Numeric alignment */
+.numeric {
+    text-align: right;
+    font-family: 'Courier New', monospace;
+}
+
+/* Text emphasis for data */
+.text-primary-emphasis {
+    color: #005c6e;
+    font-weight: 700;
+}
+
+.text-success-emphasis {
+    color: #059669;
+    font-weight: 700;
+}
+
+.text-danger-emphasis {
+    color: #991b1b;
+    font-weight: 700;
+}
+
+/* Print optimizations */
+@media print {
+    .table {
+        page-break-inside: avoid;
+    }
+
+    .table thead {
+        display: table-header-group;
+        background: #d3d3d3 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .table thead th {
+        background: #d3d3d3 !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .table tbody tr {
+        page-break-inside: avoid;
+    }
+
+    .chart-container {
+        page-break-inside: avoid;
+        page-break-after: avoid;
+    }
+
+    canvas {
+        display: block;
+        page-break-inside: avoid;
+    }
+
+    .btn-sm {
+        display: none;
+    }
+}
+
+/* Dark background text adaptation */
+.bg-dark .table,
+.table-dark {
+    background: #1e293b;
+    color: #f8fafc;
+}
+
+.bg-dark .table tbody td,
+.table-dark tbody td {
+    color: #f8fafc;
+    border-color: #334155;
+}
+
+.bg-dark .table tbody tr,
+.table-dark tbody tr {
+    background: #1e293b;
+}
+
+.bg-dark .table tbody tr:nth-child(odd),
+.table-dark tbody tr:nth-child(odd) {
+    background-color: #0f172a;
+}
+
+.bg-dark .table tbody tr:hover,
+.table-dark tbody tr:hover {
+    background-color: #334155;
+}
+
+.bg-dark .table thead th,
+.table-dark thead th {
+    background: linear-gradient(135deg, #334155 0%, #475569 100%);
+    color: #f8fafc;
+    border-color: #475569;
+}
+
+/* Accessibility improvements */
+.table tbody tr:focus-within {
+    outline: 2px solid #2563eb;
+    outline-offset: -2px;
+}
+
+/* Ensure text is always readable */
+.table * {
+    background-clip: padding-box;
+}
+
+.table strong,
+.table b {
+    font-weight: 700;
+    color: #0f172a;
+}
+
+/* High contrast for data */
+@media (prefers-contrast: more) {
+    .table thead th {
+        background: #000000;
+        color: #ffffff;
+        font-weight: 800;
+    }
+
+    .table tbody td {
+        border-color: #000000;
+    }
+
+    .table tbody tr:nth-child(odd) {
+        background-color: #f5f5f5;
+    }
+
+    .metric-value {
+        color: #000000;
+        font-weight: 900;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    .table tbody tr:hover {
+        transition: none;
+    }
+
+    .btn-sm:hover {
+        transition: none;
+    }
+
+    .metric-card:hover {
+        transform: none;
+        transition: none;
+    }
+}

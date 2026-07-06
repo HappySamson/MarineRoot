@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% load static %}
+{% block body_class %}bio-bg{% endblock %}
+
+{% block title %}Bio-Analytics - Bio-Monitor{% endblock %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --module-primary: #10b981;
+        --sidebar-width: 260px;
+    }
+
+    .module-sidebar {
+        width: var(--sidebar-width);
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        background: #ffffff;
+        border-right: 1px solid #e2e8f0;
+        z-index: 1000;
+        padding: 2rem 1.5rem;
+    }
+
+    .nav-link-custom {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.85rem 1.25rem;
+        color: #64748b;
+        text-decoration: none;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        margin-bottom: 0.5rem;
+    }
+
+    .nav-link-custom:hover, .nav-link-custom.active {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--module-primary);
+    }
+
+    .module-main {
+        margin-left: var(--sidebar-width);
+        padding: 3rem;
+    }
+
+    .glass-card {
+        background: rgba(30, 41, 59, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 24px;
+        padding: 2.5rem;
+    }
+
+    .premium-table thead th {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--module-primary);
+        padding: 1.25rem;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 1px;
+    }
+
+    .premium-table tbody td {
+        padding: 1.25rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .scan-btn {
+        background: linear-gradient(135deg, var(--module-primary), #059669);
+        border: none;
+        border-radius: 10px;
+        padding: 0.6rem 1.5rem;
+        font-weight: 700;
+        color: white;
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
+
+    .scan-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="module-sidebar">
+    <div class="module-logo" style="color: var(--module-primary); font-size: 1.5rem; font-weight: 900; margin-bottom: 3rem;">
+        <i class="fas fa-microscope me-2"></i>BIO-MONITOR
+    </div>
+    <nav>
+        <a href="/bio_home/" class="nav-link-custom">
+            <i class="fas fa-home"></i> Overview
+        </a>
+        <a href="/stress_final_report/" class="nav-link-custom">
+            <i class="fas fa-file-medical-alt"></i> Stress Data
+        </a>
+        <a href="/bio_scan/" class="nav-link-custom active">
+            <i class="fas fa-seedling"></i> Bio-Analyze
+        </a>
+        <a href="/bio_file/" class="nav-link-custom">
+            <i class="fas fa-clipboard-check"></i> Bio-Report
+        </a>
+        <div style="margin-top: 5rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 2rem;">
+            <a href="/bio_logout/" class="nav-link-custom text-danger">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </nav>
+</div>
+
+<main class="module-main">
+    <header class="mb-5">
+        <h2 class="fw-bold">Biological Analytics Engine</h2>
+        <p class="text-muted">Simulate and analyze plant growth potential in manufactured tool units</p>
+    </header>
+
+    <div class="glass-card animate__animated animate__fadeInUp">
+        <div class="table-responsive">
+            <table class="table premium-table">
+                <thead>
+                    <tr>
+                        <th>Project ID</th>
+                        <th>Pressure (Bar)</th>
+                        <th>Structural Status</th>
+                        <th>Leakage Integrity</th>
+                        <th>Resilience Score</th>
+                        <th class="text-center">Operations</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in data %}
+                        {% if item.bio_decrypt %}
+                        <tr>
+                            <td class="fw-bold text-white">{{ item.project_id }}</td>
+                            <td>{{ item.pressure_bar }} <small class="text-muted">bar</small></td>
+                            <td>
+                                {% if item.pressure_pass %}
+                                    <span class="text-success fw-bold">STABLE</span>
+                                {% else %}
+                                    <span class="text-danger fw-bold">UNSTABLE</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.leakage_pass %}
+                                    <span class="text-info fw-bold">OPTIMAL</span>
+                                {% else %}
+                                    <span class="text-warning fw-bold">CRITICAL</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="badge bg-primary bg-opacity-10 text-primary p-2 px-3">{{ item.durability_score }}%</div>
+                            </td>
+                            <td class="text-center">
+                                {% if item.bio_scanned %}
+                                    <span class="badge bg-success bg-opacity-10 text-success p-2 px-3 rounded-pill">
+                                        <i class="fas fa-check-circle me-1"></i> ANALYZED
+                                    </span>
+                                {% else %}
+                                    <a href="/bio_calculation/{{ item.project_id }}/" class="btn scan-btn">
+                                        <i class="fas fa-microscope me-2"></i>RUN BIO-SCAN
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endif %}
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="fas fa-seedling fa-3x mb-3 opacity-25"></i>
+                                <p>No projects pending biological evaluation.</p>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+{% endblock %}

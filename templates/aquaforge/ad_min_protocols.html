@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+{% block body_class %}aqua-bg{% endblock %}
+
+{% block title %}Project Protocols - AquaForge{% endblock %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --module-primary: #0ea5e9;
+        --sidebar-width: 260px;
+    }
+
+    .module-sidebar {
+        width: var(--sidebar-width);
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        background: #ffffff;
+        border-right: 1px solid #e2e8f0;
+        z-index: 1000;
+        padding: 2rem 1.5rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-link-custom {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.85rem 1.25rem;
+        color: #475569;
+        text-decoration: none;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        margin-bottom: 0.5rem;
+    }
+
+    .nav-link-custom:hover, .nav-link-custom.active {
+        background: rgba(14, 165, 233, 0.1);
+        color: var(--module-primary);
+    }
+
+    .module-main {
+        margin-left: var(--sidebar-width);
+        padding: 3rem;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.95) !important;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        border-radius: 24px;
+        padding: 2.5rem;
+    }
+
+    .protocol-table thead th {
+        background: rgba(0, 0, 0, 0.08);
+        color: #000000;
+        padding: 1.25rem;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 900;
+    }
+
+    .protocol-table tbody td {
+        padding: 1.25rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        vertical-align: middle;
+        color: #000000;
+        font-weight: 800;
+    }
+
+    .protocol-table tbody tr:hover {
+        background: rgba(0, 0, 0, 0.02);
+    }
+
+    /* Enhanced Security Action Badges */
+    .protocol-table .badge {
+        font-weight: 900 !important;
+        padding: 0.75rem 1.25rem !important;
+        font-size: 0.85rem !important;
+        border-radius: 50px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 0.5rem !important;
+    }
+
+    /* DECRYPTED - Vibrant Green */
+    .badge.bg-success {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+        color: white !important;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4) !important;
+    }
+
+    .badge.bg-success.bg-opacity-10 {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+        color: white !important;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4) !important;
+    }
+
+    /* Key Ready - Vibrant Blue */
+    .badge.bg-info {
+        background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%) !important;
+        color: white !important;
+        box-shadow: 0 4px 12px rgba(6, 182, 212, 0.4) !important;
+    }
+
+    .badge.bg-info.bg-opacity-10 {
+        background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%) !important;
+        color: white !important;
+        box-shadow: 0 4px 12px rgba(6, 182, 212, 0.4) !important;
+    }
+
+    /* Get Key Button - Vibrant Blue */
+    .btn-outline-info {
+        color: #06b6d4 !important;
+        border: 2px solid #06b6d4 !important;
+        background: transparent !important;
+        font-weight: 700 !important;
+        transition: all 0.3s ease !important;
+    }
+
+    .btn-outline-info:hover {
+        background: #06b6d4 !important;
+        color: white !important;
+    }
+
+    .key-input {
+        background: rgba(255, 255, 255, 0.95);
+        border: 2px solid #06b6d4;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        color: #000000;
+        width: 150px;
+        font-weight: 700;
+        transition: all 0.3s ease;
+    }
+
+    .key-input:focus {
+        outline: none;
+        border-color: #0891b2;
+        box-shadow: 0 0 15px rgba(6, 182, 212, 0.4);
+        background: rgba(255, 255, 255, 1);
+    }
+
+    .btn-decrypt {
+        background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+        border: none;
+        border-radius: 8px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 700;
+        color: white;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+    }
+
+    .btn-decrypt:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(6, 182, 212, 0.5);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="module-sidebar">
+    <div class="module-logo" style="color: var(--module-primary); font-size: 1.5rem; font-weight: 900; margin-bottom: 3rem;">
+        <i class="fas fa-tools me-2"></i>AQUAFORGE
+    </div>
+    <nav>
+        <a href="/aqua_home/" class="nav-link-custom">
+            <i class="fas fa-home"></i> Overview
+        </a>
+        <a href="/ad_min_protocols/" class="nav-link-custom active">
+            <i class="fas fa-file-contract"></i> Protocols
+        </a>
+        <a href="/aqua_scan/" class="nav-link-custom">
+            <i class="fas fa-microscope"></i> Analytics
+        </a>
+        <a href="/aqua_file/" class="nav-link-custom">
+            <i class="fas fa-poll-h"></i> Reports
+        </a>
+        <div style="margin-top: 5rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 2rem;">
+            <a href="/aqua_logout/" class="nav-link-custom text-danger">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </nav>
+</div>
+
+<main class="module-main">
+    <header class="mb-5">
+        <h2 class="fw-bold">Project Requirements Decryption</h2>
+        <p class="text-muted">Securely access encrypted environmental parameters for tool manufacturing</p>
+    </header>
+
+    <div class="glass-card animate__animated animate__fadeInUp">
+        <div class="table-responsive">
+            <table class="table protocol-table">
+                <thead>
+                    <tr>
+                        <th>Project ID</th>
+                        <th>Material Type</th>
+                        <th>Box Dimension</th>
+                        <th>Target Depth</th>
+                        <th>Species</th>
+                        <th class="text-center">Security Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in data %}
+                        <tr>
+                            <td class="fw-bold">{{ item.project_id }}</td>
+                            <td>
+                                {% if item.aqua_decrypt %}
+                                    <span>{{ item.decrypted_material_type }}</span>
+                                {% else %}
+                                    <code class="text-muted small">{{ item.encrypted_material_type|truncatechars:15 }}</code>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.aqua_decrypt %}
+                                    <span>{{ item.decrypted_box_size }}</span>
+                                {% else %}
+                                    <code class="text-muted small">{{ item.encrypted_box_size|truncatechars:15 }}</code>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.aqua_decrypt %}
+                                    <span>{{ item.decrypted_ocean_depth_range }}m</span>
+                                {% else %}
+                                    <code class="text-muted small">{{ item.encrypted_ocean_depth_range|truncatechars:15 }}</code>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.aqua_decrypt %}
+                                    <span class="text-success"><i class="fas fa-leaf me-1"></i> {{ item.decrypted_seagrass_type }}</span>
+                                {% else %}
+                                    <code class="text-muted small">{{ item.encrypted_seagrass_type|truncatechars:15 }}</code>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if item.aqua_decrypt %}
+                                    <span class="badge bg-success bg-opacity-10 text-success p-2 px-3 rounded-pill">
+                                        <i class="fas fa-unlock me-1"></i> DECRYPTED
+                                    </span>
+                                {% else %}
+                                    <div class="d-flex align-items-center justify-content-center gap-2">
+                                        {% if not item.aqua_get_key %}
+                                            <a href="/getkey_aqua/{{item.project_id}}/" class="btn btn-outline-info btn-sm rounded-pill">
+                                                <i class="fas fa-key me-1"></i> Get Key
+                                            </a>
+                                        {% else %}
+                                            <span class="badge bg-info bg-opacity-10 text-info p-2 px-3 rounded-pill">
+                                                <i class="fas fa-fingerprint me-1"></i> Key Ready
+                                            </span>
+                                        {% endif %}
+                                        
+                                        <form action="/decrypt_data_aqua/{{item.project_id}}/" method="POST" class="d-flex gap-2">
+                                            {% csrf_token %}
+                                            <input type="text" name="decryption_key" class="key-input" placeholder="Enter Key" required>
+                                            <button type="submit" class="btn-decrypt btn-sm">Decrypt</button>
+                                        </form>
+                                    </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+{% endblock %}

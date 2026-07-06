@@ -1,0 +1,95 @@
+/* Marine & Seagrass Background Styling */
+
+/* Hero Header with Marine Theme - Real Image Background */
+.hero-header {
+    background: 
+        linear-gradient(135deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.2) 100%),
+        url('../../images/marine_seagrass_bg.png') center center/cover no-repeat fixed;
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+    position: relative;
+    overflow: hidden;
+    min-height: 750px;
+}
+
+.hero-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        linear-gradient(135deg, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.15) 100%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+@keyframes sway {
+    0%, 100% { transform: translateX(0px); }
+    50% { transform: translateX(10px); }
+}
+
+/* Water wave animation effect - subtle overlay */
+.hero-header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.1), transparent);
+    z-index: 1;
+}
+
+@keyframes wave {
+    0% { background-position: 0 0; }
+    100% { background-position: 1200px 0; }
+}
+
+/* Seagrass color palette CSS variables */
+:root {
+    /* Marine Theme Colors */
+    --aqua-primary: #06b6d4;  /* Cyan - Water */
+    --bio-primary: #10b981;   /* Emerald - Plants/Bio */
+    --stress-primary: #f59e0b; /* Amber - Testing/Stress */
+    --eco-primary: #8b5cf6;   /* Violet - Environment/Eco */
+    --admin-primary: #ef4444; /* Red - Admin/Security */
+    
+    /* Accent colors */
+    --sea-dark: #0c4a6e;
+    --sea-light: #e0f2fe;
+    --sand-light: #fef3c7;
+    
+    /* Text contrast colors */
+    --text-dark: #1e293b;
+    --text-light: #ffffff;
+    --text-on-dark: #ffffff;
+    --text-on-light: #1e293b;
+    
+    /* Glass morphism effect */
+    --glass-bg: rgba(255, 255, 255, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.2);
+}
+
+/* Glassmorphism effect for cards */
+.glass-effect {
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+}
+
+/* Smooth scroll behavior */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Accessibility - focus states */
+.module-card:focus,
+button:focus,
+a:focus {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}

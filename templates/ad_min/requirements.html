@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}New Project Initialization - Marineroot{% endblock %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --sidebar-width: 280px;
+        --sidebar-bg: #1e293b;
+        --sidebar-color: #cbd5e1;
+        --accent-color: #3b82f6;
+    }
+
+    body {
+        background-color: var(--bg-tertiary);
+    }
+
+    .sidebar {
+        width: var(--sidebar-width);
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        background: var(--sidebar-bg);
+        color: var(--sidebar-color);
+        z-index: 1000;
+    }
+
+    .nav-item-custom {
+        padding: 0.8rem 2rem;
+        display: flex;
+        align-items: center;
+        color: var(--sidebar-color);
+        text-decoration: none;
+        transition: all 0.2s ease;
+        border-left: 4px solid transparent;
+    }
+
+    .nav-item-custom:hover, .nav-item-custom.active {
+        background: rgba(255,255,255,0.05);
+        color: white;
+        border-left-color: var(--accent-color);
+    }
+
+    .nav-item-custom i {
+        margin-right: 1rem;
+        width: 20px;
+        text-align: center;
+    }
+
+    .main-content {
+        margin-left: var(--sidebar-width);
+        padding: 2rem;
+    }
+
+    .form-container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: var(--bg-secondary);
+        border-radius: 20px;
+        border: 1px solid var(--border-color);
+        padding: 3rem;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .form-select, .form-control {
+        border-radius: 10px;
+        padding: 0.8rem;
+        border: 1.5px solid var(--border-color);
+    }
+
+    .form-select:focus, .form-control:focus {
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .input-group-text {
+        border-radius: 10px 0 0 10px;
+        background: var(--bg-tertiary);
+        border: 1.5px solid var(--border-color);
+        border-right: none;
+    }
+
+    .icon-box {
+        width: 50px;
+        height: 50px;
+        background: var(--accent-color);
+        color: white;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        margin-bottom: 1.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="p-4 text-center border-bottom border-white border-opacity-10">
+        <h5 class="fw-bold mb-0">MARINEROOT</h5>
+        <small class="text-muted">Admin Panel</small>
+    </div>
+    
+    <div class="nav-links py-4">
+        <a href="/adminhome/" class="nav-item-custom">
+            <i class="fas fa-th-large"></i> Dashboard
+        </a>
+        <a href="/requirements/" class="nav-item-custom active">
+            <i class="fas fa-plus-square"></i> New Project
+        </a>
+        <a href="/managestatus/" class="nav-item-custom">
+            <i class="fas fa-tasks"></i> Project Pipeline
+        </a>
+        <a href="/aquaapprove/" class="nav-item-custom">
+            <i class="fas fa-user-check"></i> Approvals
+        </a>
+        <a href="/security/" class="nav-item-custom">
+            <i class="fas fa-shield-alt"></i> Security Logs
+        </a>
+        <div class="mt-5 px-4">
+            <hr class="opacity-10">
+            <a href="/adminlogout/" class="nav-item-custom text-danger">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="container py-4">
+        <div class="form-container animate__animated animate__fadeIn">
+            <div class="icon-box shadow">
+                <i class="fas fa-project-diagram"></i>
+            </div>
+            <h2 class="fw-bold mb-1">Initialize New Project</h2>
+            <p class="text-muted mb-5">Define the environmental parameters and manufacturing requirements for the seagrass restoration tool.</p>
+
+            <form action="/requirements/" method="POST">
+                {% csrf_token %}
+                <div class="row g-4">
+                    <!-- Material Selection -->
+                    <div class="col-md-6">
+                        <label class="form-label">Material Composition</label>
+                        <select class="form-select" name="material_type" required>
+                            <option value="" disabled selected>Select Material Type</option>
+                            <option value="Plastic">Standard Polymer</option>
+                            <option value="Fiber-reinforced plastic">Reinforced Composite</option>
+                            <option value="Recycled polymer">Eco-Recycled Polymer</option>
+                            <option value="Transparent acrylic">Optical Grade Acrylic</option>
+                            <option value="Biodegradable plastic">Bio-Degradable Matrix</option>
+                        </select>
+                    </div>
+
+                    <!-- Box Size -->
+                    <div class="col-md-6">
+                        <label class="form-label">Deployment Unit Size</label>
+                        <select class="form-select" name="box_size" required>
+                            <option value="" disabled selected>Select Dimension</option>
+                            <option value="Small">Compact (50x50x30 cm)</option>
+                            <option value="Medium">Standard (80x80x40 cm)</option>
+                            <option value="Large">Expansive (100x100x50 cm)</option>
+                            <option value="Extra Large">Industrial (150x100x60 cm)</option>
+                        </select>
+                    </div>
+
+                    <!-- Ocean Depth -->
+                    <div class="col-md-6">
+                        <label class="form-label">Target Deployment Depth</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-water"></i></span>
+                            <select class="form-select" name="ocean_depth_range" required>
+                                <option value="" disabled selected>Select Depth</option>
+                                {% for i in "1234567891011121314151617181920"|make_list %}
+                                    <option value="{{ forloop.counter }}">{{ forloop.counter }} Meters</option>
+                                {% endfor %}
+                                <option value="25">25 Meters</option>
+                                <option value="30">30 Meters</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Seagrass Type -->
+                    <div class="col-md-6">
+                        <label class="form-label">Biological Target (Species)</label>
+                        <select class="form-select" name="seagrass_type" required>
+                            <option value="" disabled selected>Select Seagrass Type</option>
+                            <option value="Zostera marina">Zostera marina (Common Eelgrass)</option>
+                            <option value="Halophila ovalis">Halophila ovalis (Paddle Grass)</option>
+                            <option value="Cymodocea serrulata">Cymodocea serrulata</option>
+                            <option value="Thalassia hemprichii">Thalassia hemprichii (Pacific Turtle Grass)</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 mt-5">
+                        <div class="d-flex gap-3">
+                            <button type="submit" class="btn btn-primary px-5 py-3 shadow-sm">
+                                <i class="fas fa-rocket me-2"></i>Initialize Project
+                            </button>
+                            <button type="button" onclick="history.back()" class="btn btn-light px-4 py-3 border">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

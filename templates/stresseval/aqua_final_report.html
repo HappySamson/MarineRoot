@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block body_class %}stress-bg{% endblock %}
+
+{% block title %}Aquaforge Report - StressEval{% endblock %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --module-primary: #f43f5e;
+        --sidebar-width: 260px;
+    }
+
+    .module-sidebar {
+        width: var(--sidebar-width);
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        background: #ffffff;
+        border-right: 1px solid #e2e8f0;
+        z-index: 1000;
+        padding: 2rem 1.5rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-link-custom {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.85rem 1.25rem;
+        color: #475569;
+        text-decoration: none;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        margin-bottom: 0.5rem;
+    }
+
+    .nav-link-custom:hover, .nav-link-custom.active {
+        background: rgba(244, 63, 94, 0.1);
+        color: var(--module-primary);
+    }
+
+    .module-main {
+        margin-left: var(--sidebar-width);
+        padding: 3rem;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.95) !important;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        border-radius: 24px;
+        padding: 2.5rem;
+    }
+
+    .protocol-table thead th {
+        background: rgba(0, 0, 0, 0.08);
+        color: #000000;
+        padding: 1.25rem;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 900;
+    }
+
+    .protocol-table tbody td {
+        padding: 1.25rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        vertical-align: middle;
+        color: #000000;
+        font-weight: 800;
+    }
+
+    .protocol-table tbody tr:hover {
+        background: rgba(0, 0, 0, 0.02);
+    }
+
+    .key-input {
+        background: rgba(255, 255, 255, 0.9);
+        border: 2px solid rgba(244, 63, 94, 0.5);
+        border-radius: 8px;
+        padding: 0.5rem 1rem;
+        color: #000000;
+        width: 150px;
+        font-weight: 700;
+    }
+
+    .btn-decrypt {
+        background: var(--module-primary);
+        border: none;
+        border-radius: 8px;
+        padding: 0.5rem 1.25rem;
+        font-weight: 700;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="module-sidebar">
+    <div class="module-logo" style="color: var(--module-primary); font-size: 1.5rem; font-weight: 900; margin-bottom: 3rem;">
+        <i class="fas fa-heartbeat me-2"></i>STRESSEVAL
+    </div>
+    <nav>
+        <a href="/stress_home/" class="nav-link-custom">
+            <i class="fas fa-home"></i> Overview
+        </a>
+        <a href="/aqua_final_report/" class="nav-link-custom active">
+            <i class="fas fa-clipboard-list"></i> Aqua Data
+        </a>
+        <a href="/stress_scan/" class="nav-link-custom">
+            <i class="fas fa-tachometer-alt"></i> Stress Test
+        </a>
+        <a href="/stress_file/" class="nav-link-custom">
+            <i class="fas fa-chart-line"></i> Evaluation
+        </a>
+        <div style="margin-top: 5rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 2rem;">
+            <a href="/stress_logout/" class="nav-link-custom text-danger">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </nav>
+</div>
+
+<main class="module-main">
+    <header class="mb-5">
+        <h2 class="fw-bold">AquaForge Data Retrieval</h2>
+        <p class="text-muted">Securely access manufacturing specifications for stress evaluation</p>
+    </header>
+
+    <div class="glass-card animate__animated animate__fadeInUp">
+        <div class="table-responsive">
+            <table class="table protocol-table">
+                <thead>
+                    <tr>
+                        <th>Project ID</th>
+                        <th>Surface Area</th>
+                        <th>Volume</th>
+                        <th>Mass (g)</th>
+                        <th>Mass (Kg)</th>
+                        <th class="text-center">Security Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in data %}
+                        <tr>
+                            <td class="fw-bold text-white">{{ item.project_id }}</td>
+                            <td>
+                                {% if item.stress_decrypt %}
+                                    <span class="text-white">{{ item.decrypted_surface_area_of_box }} <small>cm²</small></span>
+                                {% else %}
+                                    <code class="text-muted small">{{ item.encrypted_surface_area_of_box|truncatechars:10 }}</code>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.stress_decrypt %}
+                                    <span class="text-white">{{ item.decrypted_volume_of_material }} <small>cm³</small></span>
+                                {% else %}
+                                    <code class="text-muted small">{{ item.encrypted_volume_of_material|truncatechars:10 }}</code>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.stress_decrypt %}
+                                    <span class="text-white">{{ item.decrypted_weight_of_material }}</span>
+                                {% else %}
+                                    <code class="text-muted small">{{ item.encrypted_weight_of_material|truncatechars:10 }}</code>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.stress_decrypt %}
+                                    <span class="text-white">{{ item.decrypted_weight_in_kilograms }}</span>
+                                {% else %}
+                                    <code class="text-muted small">{{ item.encrypted_weight_in_kilograms|truncatechars:10 }}</code>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if item.stress_decrypt %}
+                                    <span class="badge bg-success bg-opacity-10 text-success p-2 px-3 rounded-pill">
+                                        <i class="fas fa-unlock me-1"></i> DECRYPTED
+                                    </span>
+                                {% else %}
+                                    <div class="d-flex align-items-center justify-content-center gap-2">
+                                        {% if not item.stress_get_key %}
+                                            <a href="/getkey_stress/{{item.project_id}}/" class="btn btn-outline-danger btn-sm rounded-pill">
+                                                <i class="fas fa-key me-1"></i> Get Key
+                                            </a>
+                                        {% else %}
+                                            <span class="badge bg-danger bg-opacity-10 text-danger p-2 px-3 rounded-pill">
+                                                <i class="fas fa-fingerprint me-1"></i> Key Ready
+                                            </span>
+                                        {% endif %}
+                                        
+                                        <form action="/decrypt_data_stress/{{item.project_id}}/" method="POST" class="d-flex gap-2">
+                                            {% csrf_token %}
+                                            <input type="text" name="decryption_key" class="key-input" placeholder="Enter Key" required>
+                                            <button type="submit" class="btn-decrypt btn-sm">Decrypt</button>
+                                        </form>
+                                    </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+{% endblock %}

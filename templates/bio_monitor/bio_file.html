@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% load static %}
+{% block body_class %}bio-bg{% endblock %}
+
+{% block title %}Bio Reports - Bio-Monitor{% endblock %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --module-primary: #10b981;
+        --sidebar-width: 260px;
+    }
+
+    .module-sidebar {
+        width: var(--sidebar-width);
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        background: #ffffff;
+        border-right: 1px solid #e2e8f0;
+        z-index: 1000;
+        padding: 2rem 1.5rem;
+    }
+
+    .nav-link-custom {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.85rem 1.25rem;
+        color: #64748b;
+        text-decoration: none;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        margin-bottom: 0.5rem;
+    }
+
+    .nav-link-custom:hover, .nav-link-custom.active {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--module-primary);
+    }
+
+    .module-main {
+        margin-left: var(--sidebar-width);
+        padding: 3rem;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.95) !important;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        border-radius: 24px;
+        padding: 2.5rem;
+    }
+
+    .report-table thead th {
+        background: rgba(16, 185, 129, 0.05);
+        color: #94a3b8;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding: 1.25rem;
+    }
+
+    .report-table tbody td {
+        padding: 1.5rem 1.25rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .metric-highlight {
+        font-weight: 700;
+        color: var(--module-primary);
+    }
+
+    .chart-container {
+        position: relative;
+        height: 350px;
+        width: 100%;
+        margin-bottom: 3rem;
+        background: rgba(255, 255, 255, 0.95) !important;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="module-sidebar">
+    <div class="module-logo" style="color: var(--module-primary); font-size: 1.5rem; font-weight: 900; margin-bottom: 3rem;">
+        <i class="fas fa-microscope me-2"></i>BIO-MONITOR
+    </div>
+    <nav>
+        <a href="/bio_home/" class="nav-link-custom">
+            <i class="fas fa-home"></i> Overview
+        </a>
+        <a href="/stress_final_report/" class="nav-link-custom">
+            <i class="fas fa-file-medical-alt"></i> Stress Data
+        </a>
+        <a href="/bio_scan/" class="nav-link-custom">
+            <i class="fas fa-seedling"></i> Bio-Analyze
+        </a>
+        <a href="/bio_file/" class="nav-link-custom active">
+            <i class="fas fa-clipboard-check"></i> Bio-Report
+        </a>
+        <div style="margin-top: 5rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 2rem;">
+            <a href="/bio_logout/" class="nav-link-custom text-danger">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </nav>
+</div>
+
+<main class="module-main">
+    <header class="mb-5">
+        <h2 class="fw-bold">Bio-Analysis Dossier</h2>
+        <p class="text-muted">Finalized seedling space and growth duration metrics</p>
+    </header>
+
+    {% if data %}
+    <div class="chart-container animate__animated animate__fadeIn">
+        <canvas id="bioChart"></canvas>
+    </div>
+    {% endif %}
+
+    <div class="glass-card animate__animated animate__fadeInUp">
+        <div class="table-responsive">
+            <table class="table report-table">
+                <thead>
+                    <tr>
+                        <th>Project ID</th>
+                        <th>Available Seed Space</th>
+                        <th>Growth Duration</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in data %}
+                        <tr>
+                            <td class="fw-bold text-white">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-seedling text-success me-3 opacity-50"></i>
+                                    {{ item.project_id }}
+                                </div>
+                            </td>
+                            <td><span class="metric-highlight">{{ item.available_seed_space }}</span> <small class="text-muted">cm²</small></td>
+                            <td><span class="metric-highlight">{{ item.seed_growth_time }}</span> <small class="text-muted">Days</small></td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center py-5 text-muted">
+                                <i class="fas fa-book-open fa-3x mb-3 opacity-25"></i>
+                                <p>No completed biological reports available.</p>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const ctx = document.getElementById('bioChart');
+        if (!ctx) return;
+
+        const labels = [];
+        const spaceData = [];
+        const timeData = [];
+
+        {% for item in data %}
+            labels.push("{{ item.project_id }}");
+            spaceData.push({{ item.available_seed_space }});
+            timeData.push({{ item.seed_growth_time }});
+        {% endfor %}
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Seed Space (cm²)',
+                        data: spaceData,
+                        backgroundColor: 'rgba(16, 185, 129, 0.6)',
+                        borderColor: 'rgba(16, 185, 129, 1)',
+                        borderWidth: 1,
+                        borderRadius: 6,
+                        yAxisID: 'y'
+                    },
+                    {
+                        label: 'Growth Duration (Days)',
+                        data: timeData,
+                        type: 'line',
+                        backgroundColor: 'rgba(52, 211, 153, 1)',
+                        borderColor: 'rgba(52, 211, 153, 1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: 'rgba(52, 211, 153, 1)',
+                        pointRadius: 5,
+                        tension: 0.3,
+                        yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: { color: '#000000', font: { weight: 'bold', size: 12 } }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#000000', font: { weight: 'bold' } },
+                        grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                    },
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        ticks: { color: '#000000', font: { weight: 'bold' } },
+                        grid: { color: 'rgba(0, 0, 0, 0.05)' },
+                        title: { display: true, text: 'Space (cm²)', color: '#000000', font: { weight: 'bold', size: 12 } }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        ticks: { color: '#000000', font: { weight: 'bold' } },
+                        grid: { drawOnChartArea: false },
+                        title: { display: true, text: 'Time (Days)', color: '#000000', font: { weight: 'bold', size: 12 } }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

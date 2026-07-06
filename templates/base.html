@@ -1,0 +1,724 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+
+<head>
+    <meta charset="utf-8">
+    <title>{% block title %}Seagrass Monitoring System{% endblock %}</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="Seagrass monitoring and analysis system" name="keywords">
+    <meta content="Advanced seagrass monitoring platform with AI-powered analytics" name="description">
+
+    <!-- Security Headers -->
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="X-Frame-Options" content="DENY">
+    <meta http-equiv="X-XSS-Protection" content="1; mode=block">
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Chart.js for Data Visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Libraries Stylesheet -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.4/css/lightbox.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css" rel="stylesheet">
+
+    <!-- Bootstrap 5 with Dark Mode Support -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Custom CSS Variables and Theme -->
+    <style>
+        :root {
+            /* Light Theme Colors */
+            --primary-color: #2563eb;
+            --secondary-color: #64748b;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #06b6d4;
+
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+
+            /* Transitions */
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.3s ease;
+            --transition-slow: 0.5s ease;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Styles */
+        :root {
+            --sidebar-width: 280px;
+            --sidebar-bg: #1e293b;
+            --sidebar-color: #cbd5e1;
+            --card-border-radius: 16px;
+        }
+
+        html body .sidebar {
+            width: var(--sidebar-width) !important;
+            height: 100vh !important;
+            position: fixed !important;
+            left: 0 !important;
+            top: 0 !important;
+            background: linear-gradient(180deg, #072a40 0%, #062233 100%) !important;
+            color: #ffffff !important;
+            transition: all 0.3s ease !important;
+            z-index: 1100 !important;
+            border-right: 1px solid rgba(255, 255, 255, 0.04) !important;
+            box-shadow: 0 8px 30px rgba(2, 6, 23, 0.25) !important;
+            padding: 1.25rem !important;
+        }
+
+        html body .sidebar .p-4, html body .sidebar .sidebar-header {
+            background: transparent !important;
+            border-bottom: none !important;
+            text-align: left !important;
+            padding: 0.75rem 0.5rem !important;
+            color: #ffffff !important;
+        }
+
+        html body .nav-item-custom {
+            color: #e6f7ff !important;
+            background: transparent !important;
+            padding: 0.85rem 1.25rem !important;
+            border-radius: 8px !important;
+            margin-bottom: 0.5rem !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.75rem !important;
+            text-decoration: none !important;
+            transition: all 0.2s ease !important;
+            border-left: none !important;
+        }
+
+        html body .nav-item-custom:hover, html body .nav-item-custom.active {
+            background: rgba(255, 255, 255, 0.08) !important;
+            color: #ffffff !important;
+            border-left-color: transparent !important;
+        }
+
+        html body .nav-item-custom i {
+            color: rgba(255, 255, 255, 0.9) !important;
+            margin-right: 0 !important;
+            width: 20px !important;
+            text-align: center !important;
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        @media (max-width: 992px) {
+            .sidebar { left: -var(--sidebar-width); }
+            .sidebar.active { left: 0; }
+            .main-content { margin-left: 0; }
+        }
+
+        /* Enhanced Button Styles */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), #1d4ed8);
+            border: none;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Card Improvements */
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            transition: all var(--transition-normal);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Table Enhancements */
+        .table {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .table thead th {
+            background: var(--bg-tertiary);
+            border-bottom: 2px solid var(--border-color);
+            font-weight: 600;
+        }
+
+        .table tbody tr:hover {
+            background: var(--bg-tertiary);
+        }
+
+        /* Loading States */
+        .loading-skeleton {
+            background: linear-gradient(90deg, var(--bg-tertiary) 25%, var(--bg-secondary) 50%, var(--bg-tertiary) 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Removed Theme Toggle CSS */
+
+        /* Chart Containers */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.9) !important;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        /* Security Badge */
+        .security-badge {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: var(--success-color);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            box-shadow: var(--shadow);
+        }
+
+        /* Enhanced Form Styles */
+        .form-control {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            transition: all var(--transition-fast);
+        }
+
+        .form-control:focus {
+            background: var(--bg-primary);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Text contrast adjustment removed to prevent overriding buttons/badges */
+
+        a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: var(--secondary-color);
+            text-decoration: underline;
+        }
+
+        /* Notification Styles */
+        .notification {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 1060;
+            max-width: 400px;
+        }
+
+        .notification .alert {
+            border-radius: 8px;
+            border: none;
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* SEAGRASS UNDERWATER BACKGROUND & LEGIBILITY STYLING */
+        body, html {
+            background-size: cover !important;
+            background-attachment: fixed !important;
+            background-position: center !important;
+            background-repeat: no-repeat !important;
+            color: #000000 !important;
+            min-height: 100vh !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        body.default-bg {
+            background-image: url("{% static 'images/marine_seagrass_bg.png' %}?v=1.2") !important;
+        }
+        body.stress-bg {
+            background-image: url("{% static 'images/blue_ocean_fish_bg.png' %}?v=1.2") !important;
+        }
+        body.bio-bg {
+            background-image: url("{% static 'images/vibrant_seagrass_bio_bg.png' %}?v=1.2") !important;
+        }
+        body.eco-bg {
+            background-image: url("{% static 'images/marine_eco_bg.png' %}?v=1.2") !important;
+        }
+        body.aqua-bg {
+            background-image: url("{% static 'images/marine_aqua_bg.png' %}?v=1.2") !important;
+        }
+        body.admin-bg {
+            background-image: url("{% static 'images/marine_admin_bg.png' %}?v=1.2") !important;
+        }
+
+        /* Glassmorphic Cards & Layout Panels for high legibility while showing the underwater theme */
+        .glass-card, .card {
+            background: rgba(255, 255, 255, 0.45) !important;
+            backdrop-filter: blur(8px) !important;
+            -webkit-backdrop-filter: blur(8px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.6) !important;
+            color: #000000 !important;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15) !important;
+        }
+
+        /* DEFAULT TEXT COLOR: Bold & black for high readability on light backgrounds */
+        .fw-bold, 
+        .metric-highlight, 
+        .text-muted, 
+        .text-secondary, 
+        .small, 
+        td, 
+        th, 
+        table, 
+        span, 
+        p, 
+        h1, 
+        h2, 
+        h3, 
+        h4, 
+        h5, 
+        h6, 
+        label, 
+        input, 
+        select, 
+        textarea, 
+        .progress-bar + span,
+        .nav-link-custom,
+        .module-logo,
+        header h2,
+        header p {
+            color: #000000 !important;
+            font-weight: 800 !important; /* Bold */
+        }
+
+        /* DARK BACKGROUND EXCEPTIONS: Dynamic crisp white text inside dark elements & containers */
+        .sidebar,
+        .sidebar *,
+        .bg-dark,
+        .bg-dark *,
+        .bg-black,
+        .bg-black *,
+        #scanning-overlay,
+        #scanning-overlay *::before,
+        #scanning-overlay *::after,
+        .btn-primary,
+        .btn-primary *,
+        .btn-success,
+        .btn-success *,
+        .btn-danger,
+        .btn-danger *,
+        .badge.bg-success,
+        .badge.bg-danger,
+        .badge.bg-primary,
+        .badge.bg-info,
+        .text-white,
+        .text-white-50,
+        .text-light,
+        .nav-link-custom.active,
+        .nav-link-custom.active *,
+        .nav-link-custom:hover,
+        .nav-link-custom:hover * {
+            color: #ffffff !important;
+        }
+
+        /* Keeping scanning overlay console output in glowing neon green */
+        #scanning-overlay h3,
+        #overlay-module-title,
+        #overlay-status-text,
+        #overlay-percentage,
+        #terminal-lines,
+        #terminal-lines * {
+            color: #00ff66 !important;
+        }
+
+        /* Specific high-legibility overrides for tables */
+        .table, .report-table, .table td, .table th {
+            color: #000000 !important;
+            font-weight: 800 !important;
+            border-bottom: 1.5px solid #000000 !important;
+        }
+        .table thead th, .report-table thead th {
+            background: rgba(0, 0, 0, 0.12) !important;
+            color: #000000 !important;
+            font-weight: 900 !important;
+            border-bottom: 3px solid #000000 !important;
+        }
+
+        /* Override text-white in tables and glass cards */
+        .table .text-white, .report-table .text-white, .glass-card .text-white {
+            color: #000000 !important;
+        }
+
+        /* Bold & Rich color indicators for alerts and metrics on light backgrounds */
+        .pass-indicator, .text-success {
+            color: #0c5427 !important; /* Rich Dark Green */
+            font-weight: 900 !important;
+        }
+        .fail-indicator, .text-danger {
+            color: #8c0000 !important; /* Rich Dark Red */
+            font-weight: 900 !important;
+        }
+
+        /* Module-specific glass cards - light backgrounds for all modules */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.5) !important;
+        }
+
+        /* Metric highlights in tables should use module colors but stay readable */
+        .metric-highlight, .metric-value {
+            font-weight: 900 !important;
+        }
+
+        /* High legibility inputs */
+        .form-control, .form-select {
+            background: rgba(255, 255, 255, 0.95) !important;
+            color: #000000 !important;
+            font-weight: 800 !important;
+            border: 2px solid #000000 !important;
+        }
+
+        /* Sidebar link adjustments for high contrast */
+        .nav-link-custom {
+            background: rgba(255, 255, 255, 0.5) !important;
+            border: 1px solid rgba(0, 0, 0, 0.1) !important;
+            margin-bottom: 0.75rem !important;
+        }
+        .nav-link-custom:hover, .nav-link-custom.active {
+            background: #000000 !important;
+            color: #ffffff !important;
+        }
+
+        /* Enhanced Badge Styling - Security Status Indicators */
+        .badge {
+            font-weight: 900 !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+        }
+
+        /* Success Badge - Vibrant Green */
+        .badge.bg-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+            color: white !important;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4) !important;
+        }
+
+        .badge.bg-success.bg-opacity-10 {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+            color: white !important;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4) !important;
+        }
+
+        /* Info Badge - Vibrant Blue */
+        .badge.bg-info {
+            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%) !important;
+            color: white !important;
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.4) !important;
+        }
+
+        .badge.bg-info.bg-opacity-10 {
+            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%) !important;
+            color: white !important;
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.4) !important;
+        }
+
+        /* Danger Badge - Vibrant Red */
+        .badge.bg-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+            color: white !important;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4) !important;
+        }
+
+        .badge.bg-danger.bg-opacity-10 {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+            color: white !important;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4) !important;
+        }
+
+        /* Warning Badge - Vibrant Amber */
+        .badge.bg-warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+            color: white !important;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4) !important;
+        }
+
+        /* Primary Badge - Vibrant Blue */
+        .badge.bg-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important;
+            color: white !important;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4) !important;
+        }
+
+        /* Real-time Scanning Radar Animation */
+        .radar-scan {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 255, 102, 0.2);
+            background: radial-gradient(circle, rgba(0, 255, 102, 0.05) 0%, transparent 70%);
+            animation: radar-sweep 2s linear infinite;
+        }
+
+        .radar-scan::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border-top: 3px solid #00ff66;
+            animation: spin 1.5s linear infinite;
+        }
+
+        @keyframes radar-sweep {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body class="{% block body_class %}default-bg{% endblock %}">
+    <!-- Real-time Scanning Intelligence Overlay -->
+    <div id="scanning-overlay" class="d-none position-fixed top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center" style="background: rgba(10, 25, 47, 0.9) !important; backdrop-filter: blur(25px) !important; -webkit-backdrop-filter: blur(25px) !important; z-index: 99999; color: #00ff66 !important; font-family: 'Fira Code', Courier, monospace;">
+        <div class="text-center p-5 rounded-4 border border-success border-2 animate__animated animate__zoomIn" style="background: rgba(15, 23, 42, 0.95); max-width: 600px; width: 90%; box-shadow: 0 0 50px rgba(0, 255, 102, 0.25);">
+            <div class="mb-4 position-relative" style="height: 120px; display: flex; align-items: center; justify-content: center;">
+                <!-- Radar Scanner Sweep Animation -->
+                <div class="radar-scan"></div>
+                <i class="fas fa-microscope text-success fa-4x animate__animated animate__pulse animate__infinite"></i>
+            </div>
+            
+            <h3 class="fw-extrabold text-success mb-2 tracking-wide text-uppercase" id="overlay-module-title">SYSTEM DIAGNOSTICS</h3>
+            <p class="text-white-50 small mb-4">ACQUIRING MULTI-SPECTRAL MARINE TELEMETRY MATRIX</p>
+            
+            <!-- Terminal Output Buffer -->
+            <div class="bg-black text-start p-3 rounded border border-success mb-4 overflow-hidden" style="height: 150px; font-size: 0.85rem; line-height: 1.4; border-color: rgba(0, 255, 102, 0.3) !important;">
+                <div id="terminal-lines" class="text-success fw-bold">
+                    <div>&gt; INITIALIZING COGNITIVE ENGINE...</div>
+                </div>
+            </div>
+            
+            <!-- Glow Progress Bar -->
+            <div class="progress mb-2 bg-dark" style="height: 10px; border-radius: 5px; overflow: hidden; border: 1px solid rgba(0, 255, 102, 0.3);">
+                <div id="overlay-progress" class="progress-bar bg-success progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%; box-shadow: 0 0 10px #00ff66;"></div>
+            </div>
+            <div class="d-flex justify-content-between text-success small fw-bold font-monospace">
+                <span id="overlay-status-text">PREPARING DIAGNOSTICS...</span>
+                <span id="overlay-percentage">0%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Badge -->
+    <div class="security-badge">
+        <i class="fas fa-shield-alt me-1"></i>Secure Connection
+    </div>
+
+    <!-- Theme Toggle Removed -->
+
+    <!-- Loading Spinner -->
+    <div id="global-spinner" class="d-none">
+        <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+             style="background: rgba(0,0,0,0.5); z-index: 9999;">
+            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications Container -->
+    <div class="notification">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            <i class="fas fa-info-circle me-2"></i>{{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% block content %}{% endblock %}
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Additional Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.4/js/lightbox.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
+
+    <!-- Custom JavaScript -->
+    <script>
+        // Load WOW.js and other initializations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize WOW.js
+            new WOW().init();
+
+            // Auto-hide notifications
+            setTimeout(() => {
+                const alerts = document.querySelectorAll('.alert');
+                alerts.forEach(alert => {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                });
+            }, 5000);
+        });
+
+        // Global loading function
+        function showLoading() {
+            document.getElementById('global-spinner').classList.remove('d-none');
+        }
+
+        function hideLoading() {
+            document.getElementById('global-spinner').classList.add('d-none');
+        }
+
+        // Enhanced form validation
+        function validateForm(form) {
+            const inputs = form.querySelectorAll('input[required], select[required], textarea[required]');
+            let isValid = true;
+
+            inputs.forEach(input => {
+                if (!input.value.trim()) {
+                    input.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    input.classList.remove('is-invalid');
+                    input.classList.add('is-valid');
+                }
+            });
+
+            return isValid;
+        }
+
+        // Interactive Intelligent Scanning Overlay Controller
+        document.addEventListener('DOMContentLoaded', function() {
+            const scanButtons = document.querySelectorAll('.scan-btn');
+            
+            scanButtons.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    const href = this.getAttribute('href');
+                    if (href && href !== '#') {
+                        e.preventDefault();
+                        
+                        const overlay = document.getElementById('scanning-overlay');
+                        overlay.classList.remove('d-none');
+                        
+                        const progress = document.getElementById('overlay-progress');
+                        const percent = document.getElementById('overlay-percentage');
+                        const status = document.getElementById('overlay-status-text');
+                        const term = document.getElementById('terminal-lines');
+                        
+                        // Determine current module to update overlay title
+                        let currentModule = "ANALYZING DATA";
+                        if (document.body.classList.contains('stress-bg')) currentModule = "STRESS ANALYSIS DIAGNOSTICS";
+                        else if (document.body.classList.contains('bio-bg')) currentModule = "BIOLOGICAL MATRICES SCAN";
+                        else if (document.body.classList.contains('eco-bg')) currentModule = "ENVIRONMENTAL IMPACT ENGINE";
+                        else if (document.body.classList.contains('aqua-bg')) currentModule = "AQUAFORGE PRECISION CALCULATIONS";
+                        
+                        document.getElementById('overlay-module-title').innerText = currentModule;
+                        
+                        // Simulation step outputs
+                        const steps = [
+                            { p: 10, s: "CONNECTING RADAR SENSORS...", t: "> SECURE SONAR DEPLOYMENT DEPLOYED ON ANCHORS..." },
+                            { p: 25, s: "ACQUIRING HYDROSTATIC DATA...", t: "> TEMPERATURE: 21.4°C | CLARITY: 94.6% | DISSOLVED O2: 7.2 mg/L..." },
+                            { p: 45, s: "RUNNING SPECTRUM ALGORITHMS...", t: "> SEAGRASS SPECIES REGISTERED: OK | DENSITY VALUE: ENCRYPTED..." },
+                            { p: 65, s: "VALIDATING BOUNDARY MATRICES...", t: "> BOUNDARY MATRIX COMPUTATION: STABLE | STRUCTURAL STRESS LOAD COMPLETED..." },
+                            { p: 85, s: "COMPILING PREDICTIONS...", t: "> CO2 SEQUESTRATION POTENTIAL INDEXED AT 98.4% EFFICIENCY..." },
+                            { p: 100, s: "FINISHING DIAGNOSTICS...", t: "> LOGS GENERATED. EXPORTING PARALLEL TELEMETRY STREAM..." }
+                        ];
+                        
+                        let currentStep = 0;
+                        const interval = setInterval(() => {
+                            if (currentStep < steps.length) {
+                                const step = steps[currentStep];
+                                progress.style.width = step.p + '%';
+                                percent.innerText = step.p + '%';
+                                status.innerText = step.s;
+                                
+                                const line = document.createElement('div');
+                                line.innerText = step.t;
+                                line.className = "animate__animated animate__fadeInLeft";
+                                term.appendChild(line);
+                                term.scrollTop = term.scrollHeight;
+                                
+                                currentStep++;
+                            } else {
+                                clearInterval(interval);
+                                window.location.href = href;
+                            }
+                        }, 550);
+                    }
+                });
+            });
+        });
+
+        // CSRF token handling for AJAX
+        function getCSRFToken() {
+            return document.querySelector('[name=csrfmiddlewaretoken]').value;
+        }
+
+        // Secure AJAX setup
+        const originalFetch = window.fetch;
+        window.fetch = function(...args) {
+            if (args[1] && args[1].method && args[1].method !== 'GET') {
+                args[1].headers = {
+                    ...args[1].headers,
+                    'X-CSRFToken': getCSRFToken(),
+                    'X-Requested-With': 'XMLHttpRequest'
+                };
+            }
+            return originalFetch.apply(this, args);
+        };
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+<!-- </html></content>
+<parameter name="filePath">c:\Users\sson7\Desktop\ALL files\MCA final project\seagrass\templates\base.html -->

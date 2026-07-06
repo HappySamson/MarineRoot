@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% load static %}
+{% block body_class %}aqua-bg{% endblock %}
+
+{% block title %}Analytics - AquaForge{% endblock %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --module-primary: #0ea5e9;
+        --sidebar-width: 260px;
+    }
+
+    .module-sidebar {
+        width: var(--sidebar-width);
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        background: #ffffff;
+        border-right: 1px solid #e2e8f0;
+        z-index: 1000;
+        padding: 2rem 1.5rem;
+    }
+
+    .module-logo {
+        font-size: 1.5rem;
+        font-weight: 900;
+        color: var(--module-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 3rem;
+    }
+
+    .nav-link-custom {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.85rem 1.25rem;
+        color: #94a3b8;
+        text-decoration: none;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        margin-bottom: 0.5rem;
+    }
+
+    .nav-link-custom:hover, .nav-link-custom.active {
+        background: rgba(14, 165, 233, 0.1);
+        color: var(--module-primary);
+    }
+
+    .module-main {
+        margin-left: var(--sidebar-width);
+        padding: 3rem;
+    }
+
+    .glass-card {
+        background: rgba(30, 41, 59, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 24px;
+        padding: 2.5rem;
+    }
+
+    .premium-table {
+        background: transparent;
+        color: #f8fafc;
+        margin-bottom: 0;
+    }
+
+    .premium-table thead th {
+        background: rgba(14, 165, 233, 0.1);
+        color: var(--module-primary);
+        border-bottom: 1px solid rgba(14, 165, 233, 0.2);
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 1px;
+        padding: 1.25rem;
+    }
+
+    .premium-table tbody td {
+        padding: 1.25rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        vertical-align: middle;
+    }
+
+    .premium-table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    .scan-btn {
+        background: linear-gradient(135deg, var(--module-primary), #0284c7);
+        border: none;
+        border-radius: 10px;
+        padding: 0.6rem 1.5rem;
+        font-weight: 700;
+        color: white;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3);
+    }
+
+    .scan-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(14, 165, 233, 0.4);
+    }
+
+    .badge-scanned {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+        padding: 0.5rem 1rem;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.75rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="module-sidebar">
+    <div class="module-logo">
+        <i class="fas fa-tools"></i>
+        <span>AQUAFORGE</span>
+    </div>
+    <nav>
+        <a href="/aqua_home/" class="nav-link-custom">
+            <i class="fas fa-home"></i> Overview
+        </a>
+        <a href="/ad_min_protocols/" class="nav-link-custom">
+            <i class="fas fa-file-contract"></i> Protocols
+        </a>
+        <a href="/aqua_scan/" class="nav-link-custom active">
+            <i class="fas fa-microscope"></i> Analytics
+        </a>
+        <a href="/aqua_file/" class="nav-link-custom">
+            <i class="fas fa-poll-h"></i> Reports
+        </a>
+        <div style="margin-top: 5rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 2rem;">
+            <a href="/aqua_logout/" class="nav-link-custom text-danger">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </nav>
+</div>
+
+<main class="module-main">
+    <header class="mb-5">
+        <h2 class="fw-bold">Analytical Engine</h2>
+        <p class="text-muted">Process decrypted project data for manufacturing calculations</p>
+    </header>
+
+    <div class="glass-card animate__animated animate__fadeInUp">
+        <div class="table-responsive">
+            <table class="table premium-table">
+                <thead>
+                    <tr>
+                        <th>Project ID</th>
+                        <th>Material Matrix</th>
+                        <th>Unit Size</th>
+                        <th>Depth Profile</th>
+                        <th>Biological Target</th>
+                        <th class="text-center">Operations</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in data %}
+                        {% if item.aqua_decrypt %}
+                        <tr>
+                            <td class="fw-bold text-white">{{ item.project_id }}</td>
+                            <td>{{ item.material_type }}</td>
+                            <td><span class="badge bg-secondary bg-opacity-10">{{ item.box_size }}</span></td>
+                            <td>{{ item.ocean_depth_range }}m</td>
+                            <td><i class="fas fa-leaf text-success me-2"></i>{{ item.seagrass_type }}</td>
+                            <td class="text-center">
+                                {% if item.aqua_scanned %}
+                                    <span class="badge-scanned"><i class="fas fa-check-circle me-1"></i> COMPLETED</span>
+                                {% else %}
+                                    <a href="/aqua_calculation/{{ item.project_id }}/" class="btn scan-btn">
+                                        <i class="fas fa-play me-2"></i>RUN SCAN
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endif %}
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="fas fa-database fa-3x mb-3 opacity-25"></i>
+                                <p>No decrypted data available for processing.</p>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+{% endblock %}

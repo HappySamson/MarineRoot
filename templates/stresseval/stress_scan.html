@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% load static %}
+{% block body_class %}stress-bg{% endblock %}
+
+{% block title %}Stress Analytics - StressEval{% endblock %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --module-primary: #f43f5e;
+        --sidebar-width: 260px;
+    }
+
+    .module-sidebar {
+        width: var(--sidebar-width);
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        background: #ffffff;
+        border-right: 1px solid #e2e8f0;
+        z-index: 1000;
+        padding: 2rem 1.5rem;
+    }
+
+    .nav-link-custom {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.85rem 1.25rem;
+        color: #64748b;
+        text-decoration: none;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        margin-bottom: 0.5rem;
+    }
+
+    .nav-link-custom:hover, .nav-link-custom.active {
+        background: rgba(244, 63, 94, 0.1);
+        color: var(--module-primary);
+    }
+
+    .module-main {
+        margin-left: var(--sidebar-width);
+        padding: 3rem;
+    }
+
+    .glass-card {
+        background: rgba(30, 41, 59, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 24px;
+        padding: 2.5rem;
+    }
+
+    .premium-table thead th {
+        background: rgba(244, 63, 94, 0.1);
+        color: var(--module-primary);
+        padding: 1.25rem;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 1px;
+    }
+
+    .premium-table tbody td {
+        padding: 1.25rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .scan-btn {
+        background: linear-gradient(135deg, var(--module-primary), #be123c);
+        border: none;
+        border-radius: 10px;
+        padding: 0.6rem 1.5rem;
+        font-weight: 700;
+        color: white;
+        box-shadow: 0 4px 15px rgba(244, 63, 94, 0.3);
+    }
+
+    .scan-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 25px rgba(244, 63, 94, 0.4);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="module-sidebar">
+    <div class="module-logo" style="color: var(--module-primary); font-size: 1.5rem; font-weight: 900; margin-bottom: 3rem;">
+        <i class="fas fa-heartbeat me-2"></i>STRESSEVAL
+    </div>
+    <nav>
+        <a href="/stress_home/" class="nav-link-custom">
+            <i class="fas fa-home"></i> Overview
+        </a>
+        <a href="/aqua_final_report/" class="nav-link-custom">
+            <i class="fas fa-clipboard-list"></i> Aqua Data
+        </a>
+        <a href="/stress_scan/" class="nav-link-custom active">
+            <i class="fas fa-tachometer-alt"></i> Stress Test
+        </a>
+        <a href="/stress_file/" class="nav-link-custom">
+            <i class="fas fa-chart-line"></i> Evaluation
+        </a>
+        <div style="margin-top: 5rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 2rem;">
+            <a href="/stress_logout/" class="nav-link-custom text-danger">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </nav>
+</div>
+
+<main class="module-main">
+    <header class="mb-5">
+        <h2 class="fw-bold">Stress Validation Engine</h2>
+        <p class="text-muted">Analyze manufacturing integrity against environmental stressors</p>
+    </header>
+
+    <div class="glass-card animate__animated animate__fadeInUp">
+        <div class="table-responsive">
+            <table class="table premium-table">
+                <thead>
+                    <tr>
+                        <th>Project ID</th>
+                        <th>Surface Area</th>
+                        <th>Material Volume</th>
+                        <th>Tool Weight (g)</th>
+                        <th>Mass (Kg)</th>
+                        <th class="text-center">Operations</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in data %}
+                        {% if item.stress_decrypt %}
+                        <tr>
+                            <td class="fw-bold text-white">{{ item.project_id }}</td>
+                            <td>{{ item.surface_area_of_box }} <small class="text-muted">cm²</small></td>
+                            <td>{{ item.volume_of_material }} <small class="text-muted">cm³</small></td>
+                            <td>{{ item.weight_of_material }}</td>
+                            <td>{{ item.weight_in_kilograms }}</td>
+                            <td class="text-center">
+                                {% if item.stress_scanned %}
+                                    <span class="badge bg-success bg-opacity-10 text-success p-2 px-3 rounded-pill">
+                                        <i class="fas fa-check-circle me-1"></i> VALIDATED
+                                    </span>
+                                {% else %}
+                                    <a href="/stress_calculation/{{ item.project_id }}/" class="btn scan-btn">
+                                        <i class="fas fa-vial me-2"></i>RUN TEST
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endif %}
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="fas fa-flask fa-3x mb-3 opacity-25"></i>
+                                <p>No projects pending stress evaluation.</p>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+{% endblock %}

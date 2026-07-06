@@ -1,0 +1,447 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Marineroot Seagrass Monitoring{% endblock %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --sidebar-width: 280px;
+        --sidebar-bg: #1e293b;
+        --sidebar-color: #cbd5e1;
+        --accent-color: #3b82f6;
+        --card-border-radius: 16px;
+    }
+
+    body {
+        background-color: var(--bg-tertiary);
+        overflow-x: hidden;
+    }
+
+    /* Sidebar Styles */
+    .sidebar {
+        width: var(--sidebar-width);
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        background: var(--sidebar-bg);
+        color: var(--sidebar-color);
+        transition: all 0.3s ease;
+        z-index: 1000;
+        box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+    }
+
+    .sidebar-header {
+        padding: 2rem;
+        text-align: center;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .sidebar-logo {
+        width: 60px;
+        height: 60px;
+        background: var(--accent-color);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        font-size: 1.5rem;
+        color: white;
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+    }
+
+    /* Main Content Area */
+    .main-content {
+        margin-left: var(--sidebar-width);
+        padding: 2rem;
+        min-height: 100vh;
+    }
+
+    /* Glass Cards */
+    .glass-card {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--card-border-radius);
+        padding: 1.5rem;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .glass-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    /* Metric Stats */
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        margin-bottom: 1rem;
+    }
+
+    .stat-value {
+        font-size: 1.8rem;
+        font-weight: 800;
+        margin-bottom: 0.2rem;
+    }
+
+    .stat-label {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* Tables */
+    .table-container {
+        background: var(--bg-secondary);
+        border-radius: var(--card-border-radius);
+        overflow: hidden;
+        margin-top: 1.5rem;
+    }
+
+    .status-pill {
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    /* Responsive Sidebar */
+    @media (max-width: 992px) {
+        .sidebar {
+            left: -var(--sidebar-width);
+        }
+        .sidebar.active {
+            left: 0;
+        }
+        .main-content {
+            margin-left: 0;
+        }
+        .toggle-sidebar {
+            display: block !important;
+        }
+    }
+
+    .toggle-sidebar {
+        display: none;
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 1001;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: var(--accent-color);
+        color: white;
+        border: none;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo">
+            <i class="fas fa-microscope"></i>
+        </div>
+        <h5 class="fw-bold mb-0">MARINEROOT</h5>
+        <small class="text-muted">Admin Panel</small>
+    </div>
+    
+    <div class="nav-links">
+        <a href="/adminhome/" class="nav-item-custom active">
+            <i class="fas fa-th-large"></i> Dashboard
+        </a>
+        <a href="/requirements/" class="nav-item-custom">
+            <i class="fas fa-plus-square"></i> New Project
+        </a>
+        <a href="/managestatus/" class="nav-item-custom">
+            <i class="fas fa-tasks"></i> Project Pipeline
+        </a>
+        <a href="/aquaapprove/" class="nav-item-custom">
+            <i class="fas fa-user-check"></i> Approvals
+        </a>
+        <a href="/security/" class="nav-item-custom">
+            <i class="fas fa-shield-alt"></i> Security Logs
+        </a>
+        <div class="mt-5 px-4">
+            <hr class="opacity-10">
+            <a href="/adminlogout/" class="nav-item-custom text-danger">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+</div>
+
+<button class="toggle-sidebar" onclick="document.getElementById('sidebar').classList.toggle('active')">
+    <i class="fas fa-bars"></i>
+</button>
+
+<!-- Main Content -->
+<div class="main-content">
+    <header class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h2 class="fw-extrabold mb-1">System Overview</h2>
+            <p class="text-secondary">Welcome back, Administrator</p>
+        </div>
+        <div class="d-flex align-items-center">
+            <div class="text-end me-3 d-none d-md-block">
+                <div class="fw-bold">{% now "l, d F" %}</div>
+                <small class="text-success"><i class="fas fa-circle font-size-xs me-1"></i> System Online</small>
+            </div>
+            <img src="https://ui-avatars.com/api/?name=Admin&background=3b82f6&color=fff" class="rounded-circle shadow-sm" width="45" height="45">
+        </div>
+    </header>
+
+    <!-- Metrics Grid -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="glass-card">
+                <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                    <i class="fas fa-project-diagram"></i>
+                </div>
+                <div class="stat-value">{{ total_projects }}</div>
+                <div class="stat-label">Total Projects</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="glass-card">
+                <div class="stat-icon bg-success bg-opacity-10 text-success">
+                    <i class="fas fa-user-friends"></i>
+                </div>
+                <div class="stat-value">{{ active_users }}</div>
+                <div class="stat-label">Active Specialists</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="glass-card">
+                <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                    <i class="fas fa-hourglass-half"></i>
+                </div>
+                <div class="stat-value">{{ pending_approvals }}</div>
+                <div class="stat-label">Pending Requests</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="glass-card">
+                <div class="stat-icon bg-info bg-opacity-10 text-info">
+                    <i class="fas fa-check-double"></i>
+                </div>
+                <div class="stat-value">{{ finalized_reports }}</div>
+                <div class="stat-label">Finalized Reports</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Section -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-8">
+            <div class="glass-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold mb-0">Project Distribution</h5>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            This Month
+                        </button>
+                    </div>
+                </div>
+                <div style="height: 300px;">
+                    <canvas id="projectChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="glass-card h-100">
+                <h5 class="fw-bold mb-4">Security Status</h5>
+                <div class="text-center mb-4">
+                    <div class="display-4 fw-bold {% if failed_logins > 5 %}text-danger{% else %}text-success{% endif %}">
+                        {{ failed_logins }}
+                    </div>
+                    <p class="text-muted small">Failed login attempts (Last 24h)</p>
+                </div>
+                <div class="security-logs mt-4">
+                    <h6 class="text-uppercase small fw-bold text-secondary mb-3">Recent Security Events</h6>
+                    {% for log in security_logs %}
+                    <div class="d-flex align-items-start mb-3">
+                        <div class="me-3 mt-1">
+                            {% if 'Failed' in log.message %}
+                            <i class="fas fa-exclamation-triangle text-danger"></i>
+                            {% else %}
+                            <i class="fas fa-info-circle text-info"></i>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <div class="small fw-bold">{{ log.message }}</div>
+                            <div class="text-muted smaller" style="font-size: 0.75rem;">{{ log.timestamp }} • {{ log.ip }}</div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted small">No security events recorded.</p>
+                    {% endfor %}
+                    <a href="/security/" class="btn btn-sm btn-link w-100 mt-2">View Detailed Logs</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Data -->
+    <div class="row g-4">
+        <!-- Recent Projects -->
+        <div class="col-xl-8">
+            <div class="table-container shadow-sm border">
+                <div class="p-4 border-bottom bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">Live Project Feed</h5>
+                    <a href="/managestatus/" class="btn btn-sm btn-primary">View All</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Project ID</th>
+                                <th>Specialist</th>
+                                <th>Module</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for project in recent_projects %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ project.project_id }}</div>
+                                    <small class="text-muted">{{ project.seagrass_type }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary bg-opacity-10 text-secondary border">
+                                        {{ project.material_type }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="small">
+                                        {% if project.eco_scanned %}<span class="text-success">Eco Report</span>
+                                        {% elif project.bio_scanned %}<span class="text-info">Bio Monitor</span>
+                                        {% elif project.stress_scanned %}<span class="text-warning">Stress Eval</span>
+                                        {% elif project.aqua_scanned %}<span class="text-primary">Aqua Forge</span>
+                                        {% else %}<span class="text-muted">Initiating</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="status-pill {% if project.status == 'Completed' %}bg-success bg-opacity-10 text-success{% else %}bg-warning bg-opacity-10 text-warning{% endif %}">
+                                        {{ project.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="/project_detail/{{ project.id }}/" class="btn btn-sm btn-icon btn-light">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Users -->
+        <div class="col-xl-4">
+            <div class="glass-card">
+                <h5 class="fw-bold mb-4">Pending Approvals</h5>
+                {% for user in recent_users %}
+                {% if not user.approve and not user.reject %}
+                <div class="d-flex align-items-center justify-content-between mb-4 pb-4 border-bottom last-child-no-border">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <img src="https://ui-avatars.com/api/?name={{ user.name }}&background=random" class="rounded-circle" width="40">
+                        </div>
+                        <div>
+                            <div class="fw-bold small">{{ user.name }}</div>
+                            <div class="text-muted smaller" style="font-size: 0.75rem;">{{ user.department }}</div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="/approve/{{ user.id }}/" class="btn btn-xs btn-success py-1 px-2" title="Approve">
+                            <i class="fas fa-check fa-xs"></i>
+                        </a>
+                        <a href="/reject/{{ user.id }}/" class="btn btn-xs btn-danger py-1 px-2" title="Reject">
+                            <i class="fas fa-times fa-xs"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+                <a href="/aquaapprove/" class="btn btn-outline-primary btn-sm w-100 mt-2">Manage All Users</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Project Distribution Chart
+        const ctx = document.getElementById('projectChart').getContext('2d');
+        const projectChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['AquaForge', 'StressEval', 'BioMonitor', 'EcoReport', 'Completed'],
+                datasets: [{
+                    label: 'Active Projects',
+                    data: [
+                        {{ aquaforge_count }},
+                        {{ stresseval_count }},
+                        {{ biomonitor_count }},
+                        {{ ecoreport_count }},
+                        {{ completed_count }}
+                    ],
+                    backgroundColor: [
+                        'rgba(59, 130, 246, 0.6)',
+                        'rgba(245, 158, 11, 0.6)',
+                        'rgba(16, 185, 129, 0.6)',
+                        'rgba(139, 92, 246, 0.6)',
+                        'rgba(6, 182, 212, 0.6)'
+                    ],
+                    borderColor: [
+                        '#3b82f6',
+                        '#f59e0b',
+                        '#10b981',
+                        '#8b5cf6',
+                        '#06b6d4'
+                    ],
+                    borderWidth: 1,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { titleColor: '#000000', bodyColor: '#000000' }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { drawBorder: false, color: 'rgba(0,0,0,0.05)' },
+                        ticks: { color: '#000000', font: { weight: 'bold' } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#000000', font: { weight: 'bold' } }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

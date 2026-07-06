@@ -1,0 +1,36 @@
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Django local database
+db.sqlite3
+db.sqlite3-journal
+
+# Environment variables file (contains sensitive secrets)
+.env
+
+# Virtual environments
+virtualenv/
+venv/
+env/
+ENV/
+.venv/
+
+# Application logs
+logs/*.log
+*.log
+
+# User uploaded media & generated PDF reports
+media/Final_Report/*.pdf
+
+# Django collected static files (build folder)
+staticfiles/
+
+# IDE / OS specific files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block title %}Security Intelligence - Marineroot{% endblock %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --sidebar-width: 280px;
+        --sidebar-bg: #1e293b;
+        --sidebar-color: #cbd5e1;
+        --accent-color: #ef4444; /* Security focus */
+    }
+
+    body {
+        background-color: var(--bg-tertiary);
+    }
+
+    .sidebar {
+        width: var(--sidebar-width);
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        background: #ffffff !important;
+        color: var(--sidebar-color);
+        z-index: 1000;
+    }
+
+    .nav-item-custom {
+        padding: 0.8rem 2rem;
+        display: flex;
+        align-items: center;
+        color: var(--sidebar-color);
+        text-decoration: none;
+        transition: all 0.2s ease;
+        border-left: 4px solid transparent;
+    }
+
+    .nav-item-custom:hover, .nav-item-custom.active {
+        background: rgba(255,255,255,0.05);
+        color: white;
+        border-left-color: var(--accent-color);
+    }
+
+    .nav-item-custom i {
+        margin-right: 1rem;
+        width: 20px;
+        text-align: center;
+    }
+
+    .main-content {
+        margin-left: var(--sidebar-width);
+        padding: 2rem;
+    }
+
+    .security-terminal {
+        background: #ffffff !important;
+        border-radius: 12px;
+        color: #000000 !important;
+        font-family: 'Fira Code', monospace;
+        padding: 1.5rem;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: 0 10px 30px rgba(2,6,23,0.15) !important;
+    }
+
+    .log-line {
+        margin-bottom: 0.5rem;
+        border-bottom: 1px solid #e2e8f0 !important;
+        padding-bottom: 0.5rem;
+        color: #000000 !important;
+    }
+
+    .log-timestamp { color: #475569 !important; font-size: 0.75rem; }
+    .log-ip { color: #2563eb !important; font-size: 0.75rem; }
+    .log-msg-error { color: #dc2626 !important; }
+    .log-msg-warn { color: #d97706 !important; }
+    .log-msg-info { color: #16a34a !important; }
+
+    .stat-card-security {
+        background: var(--bg-secondary);
+        border-radius: 16px;
+        padding: 1.5rem;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+    }
+
+    .stat-card-security:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(239, 68, 68, 0.1);
+    }
+    /* Light-sidebar override for admin pages */
+    .sidebar {
+        background: #ffffff !important;
+        border-right: 1px solid #e2e8f0 !important;
+        color: #64748b !important;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08) !important;
+        padding: 1.5rem !important;
+    }
+
+    .sidebar .p-4 {
+        background: transparent !important;
+        border-bottom: none !important;
+        text-align: left !important;
+        padding: 0 !important;
+    }
+
+    .nav-item-custom {
+        color: #64748b !important;
+        background: transparent !important;
+        padding: 0.85rem 1.25rem !important;
+        border-radius: 12px !important;
+        margin-bottom: 0.5rem !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 0.75rem !important;
+        text-decoration: none !important;
+    }
+
+    .nav-item-custom:hover, .nav-item-custom.active {
+        background: rgba(37, 99, 235, 0.08) !important;
+        color: #2563eb !important;
+        border-left-color: #2563eb !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="p-4 text-center border-bottom border-white border-opacity-10">
+        <h5 class="fw-bold mb-0">MARINEROOT</h5>
+        <small class="text-muted">Admin Panel</small>
+    </div>
+    
+    <div class="nav-links py-4">
+        <a href="/adminhome/" class="nav-item-custom">
+            <i class="fas fa-th-large"></i> Dashboard
+        </a>
+        <a href="/requirements/" class="nav-item-custom">
+            <i class="fas fa-plus-square"></i> New Project
+        </a>
+        <a href="/managestatus/" class="nav-item-custom">
+            <i class="fas fa-tasks"></i> Project Pipeline
+        </a>
+        <a href="/aquaapprove/" class="nav-item-custom">
+            <i class="fas fa-user-check"></i> Approvals
+        </a>
+        <a href="/security/" class="nav-item-custom active">
+            <i class="fas fa-shield-alt"></i> Security Logs
+        </a>
+        <div class="mt-5 px-4">
+            <hr class="opacity-10">
+            <a href="/adminlogout/" class="nav-item-custom text-danger">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="main-content">
+    <header class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h2 class="fw-bold mb-1">Security Intelligence</h2>
+            <p class="text-secondary">Monitoring system integrity and access vectors</p>
+        </div>
+        <div>
+            <button class="btn btn-outline-danger shadow-sm" onclick="location.reload()">
+                <i class="fas fa-sync-alt me-2"></i>Live Refresh
+            </button>
+        </div>
+    </header>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="stat-card-security">
+                <div class="text-muted small text-uppercase mb-2">Threat Level</div>
+                <div class="h3 fw-bold text-success">LOW</div>
+                <div class="progress mt-2" style="height: 4px;">
+                    <div class="progress-bar bg-success" style="width: 15%"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card-security">
+                <div class="text-muted small text-uppercase mb-2">Failed Logins</div>
+                <div class="h3 fw-bold text-warning">{{ failed_logins }}</div>
+                <div class="small text-muted">Last 24 hours</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card-security">
+                <div class="text-muted small text-uppercase mb-2">Active Sessions</div>
+                <div class="h3 fw-bold text-primary">1</div>
+                <div class="small text-muted">Administrative Access</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card-security">
+                <div class="text-muted small text-uppercase mb-2">Logs Captured</div>
+                <div class="h3 fw-bold text-info">{{ total_logs }}</div>
+                <div class="small text-muted">Encrypted Storage</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card mb-4">
+        <h5 class="fw-bold mb-4"><i class="fas fa-terminal me-2"></i>Security Event Stream</h5>
+        <div class="security-terminal" style="height: 500px; overflow-y: auto;">
+            {% for log in security_logs %}
+            <div class="log-line">
+                <span class="log-timestamp">[{{ log.timestamp }}]</span>
+                <span class="log-ip">{{ log.ip }}</span>
+                <span class="{% if 'Failed' in log.message %}log-msg-error{% elif 'Successful' in log.message %}log-msg-info{% else %}log-msg-warn{% endif %}">
+                    :: {{ log.message }}
+                </span>
+            </div>
+            {% empty %}
+            <div class="text-center py-5">
+                <i class="fas fa-ghost fa-3x opacity-25 mb-3"></i>
+                <p>No security events detected in the current buffer.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
